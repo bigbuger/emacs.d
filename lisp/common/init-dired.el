@@ -75,6 +75,11 @@
 ;; dired 菜单
 (use-package casual
   :ensure t
+  :config
+  (setq casual-dired-listing-switches '("--all"
+                                       "--human-readable"
+				       "--time-style=long-iso"
+                                       "--group-directories-first"))
   :bind (:map dired-mode-map
               ("C-o" . #'casual-dired-tmenu)
 	      ("M-o" . #'dired-display-file)
