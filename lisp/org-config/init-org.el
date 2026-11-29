@@ -62,17 +62,21 @@
 (eval-after-load "preview"
   '(add-to-list 'preview-default-preamble "\\PreviewEnvironment{tikzpicture}" t)) ;; 预览 tikz
 
+(setq org-format-latex-options
+      (plist-put org-format-latex-options :background "Transparent"))
 (add-to-list 'org-preview-latex-process-alist
 	     '(xelatex-ch
 	       :programs ("xelatex" "dvisvgm")
-	       :description "xdv > svg"
-	       :message "You need to install xelatex & dvisvgm"
-	       :image-input-type "xdv"
+	       :description "pdf > svg"
+	       :message "You need to install xelatex & dvisvgm & mutool & pdfcrop"
+	       :image-input-type "pdf"
 	       :image-output-type "svg"
-	       :latex-compiler ("xelatex -no-pdf -interaction nonstopmode -output-directory %o %f")
-	       :image-size-adjust (1.7 . 1.5)
-	       :image-converter ("dvisvgm %f --no-fonts --exact-bbox --scale=%S --output=%O")))
-(setq org-preview-latex-default-process 'xelatex-ch)
+	       :latex-compiler ("xelatex -interaction nonstopmode -output-directory %o %f")
+	       :image-size-adjust (1.5 . 1.5)
+	       :image-converter ("pdfcrop --margins 1 %f %O.pdf" ;ghostscript is break, see `https://github.com/mgieseki/dvisvgm/issues/254'
+				 "dvisvgm --pdf %O.pdf --no-fonts --exact-bbox --scale=%S --output=%O")))
+(setq org-preview-latex-default-process 'xelatex-ch
+      org-latex-compiler "xelatex")
 (setq org-latex-listings 'minted)
 
 (add-hook 'org-mode-hook #'smartparens-mode)
