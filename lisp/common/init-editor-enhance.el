@@ -221,7 +221,8 @@ ARG is pass to `sp-end-of-sexp'"
 (use-package expand-region
   :functions treesit-buffer-root-node
   :bind ("C-=" . er/expand-region)
-  :config  
+  
+  :config
   (defun treesit-mark-bigger-node ()
     "Use tree-sitter to mark regions."
     (let* ((root (treesit-buffer-root-node))
@@ -241,15 +242,15 @@ ARG is pass to `sp-end-of-sexp'"
   (defun er/mark-same-face ()
     "Mark the contiguous text that has the same face as point."
     (interactive)
-    (when-let ((face (get-text-property (point) 'face)))
-      (let ((beg (point))
-            (end (point)))
-	(while (and (> beg (point-min))
-                    (ignore-errors (face-equal (get-text-property (1- beg) 'face) face)))
-          (setq beg (1- beg)))
-	(while (and (< end (point-max))
-                    (ignore-errors (face-equal (get-text-property end 'face) face)))
-          (setq end (1+ end)))
+    (when-let ()
+      (let* ((pos (point))
+	     (beg (or (previous-single-property-change
+		       (min (1+ pos) (point-max))
+		       'face)
+		      (point-min)))
+	     (end (or (next-single-property-change
+		       pos 'face)
+		      (point-max))))
 	(goto-char beg)
 	(set-mark end))))
 
@@ -401,7 +402,7 @@ ARG is pass to `sp-end-of-sexp'"
 			  company-idle-delay nil)
 	      (local-set-key (kbd "C-<tab>") #'company-capf))
             (add-hook 'completion-at-point-functions
-                      #'elisp-completion-at-point nil t)))
+		      #'elisp-completion-at-point nil t)))
 ;; end visual-replace
 
 ;; 正则搜索按键和非正则换过来
