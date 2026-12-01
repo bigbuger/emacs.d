@@ -1,4 +1,4 @@
-;;; agent-shell-mermaid-render.el --- agent-shell mermaid render. Display mermaid code block as svg image, via `pele'. Write by deepSeek.
+;;; agent-shell-mermaid-render.el --- agent-shell mermaid render. Display mermaid code block as svg image, via `pele'. Write by deepSeek.  -*- lexical-binding: t; -*-
 
 ;;; Commentary:
 ;;
@@ -34,12 +34,25 @@
             (unless (file-exists-p file)
               (make-directory (file-name-directory file) t)
               (write-region (plist-get result :svg) nil file nil 'silent))
-            (add-text-properties
-             beg end
-             (list 'display (create-image file nil nil :max-width width)
-                   'agent-shell-markdown-image-width-ratio 'default
-                   'agent-shell-markdown-image-window-width
-                   (or (agent-shell-markdown--displayed-window-width) 0)))))))))
+            (let* ((open-action
+                    (lambda ()
+                      (interactive)
+                      ;; A deleted cache file would have `find-file' visit a
+                      ;; brand-new empty buffer; refuse instead.
+                      (if (file-readable-p file)
+                          (agent-shell-markdown-visit-file :file file)
+                        (user-error "Diagram file missing: %s" file))))
+                   (open-map (agent-shell-markdown--make-ret-binding-map
+                              open-action)))
+              (add-text-properties
+               beg end
+               (list 'display (create-image file nil nil :max-width width)
+                     'keymap open-map
+                     'help-echo "Open image"
+                     'pointer 'hand
+                     'agent-shell-markdown-image-width-ratio 'default
+                     'agent-shell-markdown-image-window-width
+                     (or (agent-shell-markdown--displayed-window-width) 0))))))))))
 
 ;;;###autoload
 (defun agent-shell-mermaid-render (context)
