@@ -78,8 +78,7 @@
   :config
   (setq casual-dired-listing-switches '("--all"
                                        "--human-readable"
-				       "--time-style=long-iso"
-                                       "--group-directories-first"))
+				       "--time-style=long-iso"))
   :bind (:map dired-mode-map
               ("C-o" . #'casual-dired-tmenu)
 	      ("M-o" . #'dired-display-file)
