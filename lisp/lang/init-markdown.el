@@ -41,6 +41,28 @@
 
 (use-package mermaid-mode)
 
+(use-package company
+  :after mermaid-mode
+  :config
+  (require 'cl-lib)
+  (add-to-list 'company-keywords-alist
+	       '(mermaid-mode
+		 "agentflow" "flowchart" "graph" "sequenceDiagram" "classDiagram" "stateDiagram" "stateDiagram-v2"
+		 "erDiagram" "gantt" "pie" "mindmap" "timeline" "quadrantChart" "journey"
+		 "gitGraph" "sankey" "xychart" "block" "kanban" "architecture" "requirement"
+		 
+		 "TD" "TB" "BT" "LR" "RL"
+		 
+		 "participant" "actor" "note" "loop" "alt" "else" "opt" "par" "critical" "break" "rect"
+		 "activate" "deactivate" "autonumber"
+		 "class" "classDef" "style" "flow"
+		 "state" "section" "dateFormat" "axisFormat" "title"
+		 "commit" "branch" "checkout" "merge"
+		 "accTitle" "accDescr" "linkStyle" "click" "callback"
+		 ))
+  (add-hook 'mermaid-mode-hook #'(lambda ()
+				  (setq-local company-transformers (cl-adjoin #'delete-dups company-transformers)))))
+
 (provide 'init-markdown)
 
 ;;; init-markdown.el ends here

@@ -50,7 +50,7 @@
 	company-capf
 	company-clang
 	company-files
-	(company-dabbrev-code company-gtags company-etags company-keywords)
+	(company-keywords company-dabbrev-code company-gtags company-etags)
 	company-dabbrev))
 (setq company-dabbrev-char-regexp "[A-z]") ;; 限定 dabbre 只补全英文
 (setq company-dabbrev-code-other-buffers 'all)
