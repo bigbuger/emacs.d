@@ -21,6 +21,7 @@
 	      ("C-<down-mouse-1>" . my-find-file-at-point-with-line))
 
   :config
+  (setopt agent-shell-elicitation--experimental-feature-enabled t)
   (setq agent-shell-google-gemini-acp-command '("gemini" "--acp"))
   (setq agent-shell-activity-group-header-label-function
 	#'agent-shell-activity-group-tally-label)
