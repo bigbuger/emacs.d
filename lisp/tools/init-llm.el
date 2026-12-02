@@ -138,46 +138,28 @@ unify pi's two label styles (`\"<path>\"' / `N paths') into the latter."
   (advice-add 'agent-shell--make-permission-action
               :around #'my-agent-shell--permission-advice)
 
-  ;;; agent-shell: 选项过多/过长时每项一行
-  (require 'cl-lib)
-  (defcustom my-agent-shell--permission-multiline-min-options 5
-    "Split permission options onto separate lines when there are this many.
-
-The diff `View' button counts as an option."
-    :type 'integer)
-
+  ;;; 选项过长时每项一行
   (defcustom my-agent-shell--permission-multiline-max-width 100
     "Split permission options onto separate lines when the row is wider.
-
 Width is measured in columns (`string-width'), so CJK text counts
 double."
     :type 'integer)
 
   (defun my-agent-shell--permission-dialog-filter (text)
-    "Split TEXT's permission option row into one line per option when long."
-    (let ((starts
-           (cl-loop for i below (length text)
-                    when (and (eq (get-text-property i 'button text) 'permission)
-                              (or (zerop i)
-                                  (not (eq (get-text-property (1- i) 'button text)
-                                           'permission))))
-                    collect i)))
-      (when (cdr starts)
-        (let* ((first (car starts))
-               (beg (if (string-match "\\(?:\n[^\n]*\\)\\'" (substring text 0 first))
-                        (match-beginning 0)
-                      0))
-               (row (substring text beg
-                               (or (string-match "\n" text first)
-                                   (length text)))))
-          (when (or (>= (length starts) my-agent-shell--permission-multiline-min-options)
-                    (> (string-width row)
-                       my-agent-shell--permission-multiline-max-width))
-            (dolist (start (reverse (cdr starts)))
-              (let ((sep (if (eq (aref text (1- start)) ?\s) (1- start) start)))
-                (setq text (concat (substring text 0 sep)
-                                   "\n    "
-                                   (substring text start))))))))
+    "Split TEXT's permission option row into one line per option when wide."
+    (let ((starts nil)
+          (pos 0)
+          (len (length text)))
+      (while (setq pos (text-property-any pos len 'button 'permission text))
+	(push pos starts)
+	(setq pos (next-single-property-change pos 'button text len)))
+      (when (and (cdr starts)
+		 (> (string-width (substring text (car (last starts))))
+                    my-agent-shell--permission-multiline-max-width))
+	(dolist (start (butlast starts))
+          (setq text (concat (substring text 0 (1- start))
+                             "\n    "
+                             (substring text start)))))
       text))
 
   (advice-add 'agent-shell--make-tool-call-permission-text
