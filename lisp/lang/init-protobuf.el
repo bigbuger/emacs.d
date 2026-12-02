@@ -159,6 +159,7 @@ See URL `https://developers.google.com/protocol-buffers/'."
 	  (start-process-shell-command "grpcurl" out-buffer grpcurl))
     (set-process-sentinel proc sentinel)
     ))
+(setq org-babel-default-header-args:grpc '((:results . "none")))
 
 (defun protobuf-quick-test ()
   (interactive)
