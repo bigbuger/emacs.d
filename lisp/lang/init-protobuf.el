@@ -1,7 +1,7 @@
-;;; init-protobuf.el --- protobuf setting
+;;; init-protobuf.el --- protobuf setting  -*- lexical-binding: t; -*-
 
 ;;; Commentary:
-;; 
+;;
 
 
 ;;; Code:
@@ -23,7 +23,7 @@
 	    (setq-local company-backends
 			(cl-adjoin '(company-proto :with company-yasnippet) company-backends :test #'equal)
 			lsp-diagnostics-flycheck-default-level 'warning)
-	    (setq-local lsp-enable-imenu nil)		
+	    (setq-local lsp-enable-imenu nil)
 	    (setq-local imenu-generic-expression
 			'(("Message" "^[[:space:]]*message[[:space:]]+\\([[:alnum:]]+\\)" 1)
 			  ("Enum" "^[[:space:]]*enum[[:space:]]+\\([[:alnum:]]+\\)" 1)
@@ -132,8 +132,7 @@ See URL `https://developers.google.com/protocol-buffers/'."
 (defun org-babel-execute:grpc (body params)
   "Execute a block of grpc code with org-babel."
   (let* ((name (nth 4 (org-babel-get-src-block-info)))
-	 (out-buffer (format "ob-grpc%s.json"  (if name (concat "-" name) "")))
-	 (err-buffer "*ob-grpc-stderr*")
+	 (out-buffer (get-buffer-create (format "ob-grpc%s.json"  (if name (concat "-" name) ""))))
 	 (in-file (org-babel-temp-file "grpc.json"))
 	 (cmd (cdr (assq :cmd params)))
 	 (proto (cdr (assq :proto params)))
@@ -145,16 +144,21 @@ See URL `https://developers.google.com/protocol-buffers/'."
 		     (when proto (format "-proto %s" proto))
 		     (when import-paths (ob-grpc--concat-imports import-paths))
 		     (format "%s %s" service method)))
-	 (grpcurl (format "cat %s | grpcurl %s | jq '.'" in-file (string-join args " ")))
+	 (grpcurl (format "cat %s | grpcurl %s" in-file (string-join args " ")))
 	 (sentinel (lambda (_proc _state)
 		     (with-current-buffer out-buffer
 		       (json-mode)
-		       (read-only-mode))
+		       (read-only-mode)
+		       (beginning-of-buffer))
 		     (display-buffer out-buffer)))
 	 proc)
     (with-temp-file in-file
       (insert body))
     (message "ob-grpc: %s" grpcurl)
+    (with-current-buffer out-buffer
+      (read-only-mode -1)
+      (erase-buffer)
+      (read-only-mode))
     (setq proc
 	  (start-process-shell-command "grpcurl" out-buffer grpcurl))
     (set-process-sentinel proc sentinel)
@@ -180,14 +184,14 @@ See URL `https://developers.google.com/protocol-buffers/'."
 	  (when (= (point-min) (point-max))
 	    (insert (format "#+NAME: %s
 #+HEADER: :method %s%s.%s
-#+HEADER: :service \"127.0.0.1:30000\"
+#+HEADER: :service \"127.0.0.1:50051\"
 #+HEADER: :proto \"%s\"
 #+HEADER: :import-paths '(\".\")
 "
 			    method
 			    (if package (concat package ".") "") service method
 			    file))
-	    (insert "#+begin_src grpc :results none :cmd \"-plaintext\" \n")
+	    (insert "#+begin_src grpc :cmd \"-plaintext\" \n")
 	    (insert "\n\n")
 	    (insert "#+end_src")
 	    (forward-line -2)
