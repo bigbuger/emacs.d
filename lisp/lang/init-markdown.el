@@ -39,7 +39,9 @@
   :config
   (setq pele-markdown-hide-source t))
 
-(use-package mermaid-mode)
+(use-package mermaid-mode
+  :custom
+  (mermaid-flags "-s 1.6"))
 
 (use-package company
   :after mermaid-mode
