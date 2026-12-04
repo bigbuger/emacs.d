@@ -174,6 +174,12 @@ double."
     :config
     (agent-shell-mermaid-render-enable)))
 
+(use-package agent-shell-embark
+  :load-path "~/.emacs.d/lisp/libs"
+  :after (agent-shell embark)
+  :config
+  (agent-shell-embark-setup))
+
 (use-package agent-shell-ediff
   :load-path "~/.emacs.d/lisp/libs/agent-shell-ediff"
   :after agent-shell
