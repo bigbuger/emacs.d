@@ -15,6 +15,11 @@
 			 :path "tsserver")))
 (add-hook  'typescript-ts-mode-hook #'lsp-deferred)
 
+(with-eval-after-load 'markdown-mode
+  (add-to-list 'markdown-code-lang-modes '("typescript" . typescript-ts-mode-maybe))
+  (add-to-list 'markdown-code-lang-modes '("ts" . typescript-ts-mode-maybe))
+  (add-to-list 'markdown-code-lang-modes '("tsx" . tsx-ts-mode-maybe)))
+
 (provide 'init-ts)
 
 ;;; init-ts.el ends here
