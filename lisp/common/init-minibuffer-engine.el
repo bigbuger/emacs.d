@@ -134,7 +134,7 @@ since the whatis index is broken post-SIP."
     (orderless-matching-styles '(orderless-literal
 				 orderless-regex-pinyin)))
 
-  (setq orderless-component-separator #'orderless-escapable-split-on-space)
+  (setq orderless-component-separator 'orderless-escapable-split)
 
   (setq completion-styles '(orderless basic partial-completion))
 
