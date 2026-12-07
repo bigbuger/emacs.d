@@ -8,25 +8,7 @@
 ;;; Code:
 
 (require 'company)
-
-
-;; minibuffer 只用自动补全 yasnippet
-(defcustom company-minibuffer-enabl-commands
-  '(query-replace-regexp
-    visual-replace-regexp
-    shell-command
-    compile
-    dired-do-shell-command dired-do-async-shell-command)
-  "What command can use company in minibuffer")
-
-(defun my/company-minibuffer-predicate ()
-  ;; 就是想用来做一下命令行模版，弥补记忆力，所以这里有再加
-  (memq current-minibuffer-command company-minibuffer-enabl-commands))
-
-(setq company-global-minibuffer nil) ;; 太复杂了，还会改了 tab 键，先关掉
-(add-hook 'minibuffer-setup-hook
-	  #'(lambda ()
-	      (setq-local company-backends '(company-yasnippet))))
+(setq company-global-minibuffer nil)
 
 (global-company-mode 1)
 (setq company-minimum-prefix-length 1)

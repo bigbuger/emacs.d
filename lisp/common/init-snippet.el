@@ -1,10 +1,56 @@
-;;; init-snippet.el --- 文字模版相关工具
+;;; init-snippet.el --- 文字模版相关工具  -*- lexical-binding: t; -*-
 ;;yasnippet
 
 ;;; Commentary:
-;; 
+;;
 
 ;;; Code:
+
+(defvar-local my/mb-command nil)
+
+(defcustom my/command-templates
+  '((shell-command
+     ("grep -rn " . "递归搜索")
+     "find . -name '*' "
+     ("git reset --soft $(git merge-base master HEAD)" . "git 合并")
+     ("debugpy --listen 0.0.0.0:5678 --wait-for-client " . "python debug, 等待 attach"))
+    (compile shell-command)
+    (projectile-test-project shell-command)
+    (projectile-run-project shell-command)
+    (projectile-compile-project shell-command)
+    (dired-do-shell-command
+     ("(cd `?` && " . "cd 进每个选中的目录之后执行， 用 () 括起来是为了起子 shell， 保证每次都回到原来的目录")
+     ("(cd $(dirname `?`) && ./$(basename `?`))" . "cd 进每个选中的文件所在目录并执行对应文件, 用 () 括起来是为了起子 shell， 保证每次都回到原来的目录"))
+    (dired-do-async-shell-command dired-do-shell-command))
+  "Command templates in minibuffer.")
+
+(defun my/command-capf ()
+  "Capf for shell command templates, using in minibuffer which call by `shell' or `compile'.
+When input Start with `?', this can be complete the templates in `my/command-templates'"
+  (when-let* ((templates (alist-get my/mb-command my/command-templates))
+	      (start (save-excursion
+		       (when (re-search-backward "?" (minibuffer-prompt-end) t)
+			 (1+ (point))))))
+    (when (symbolp (car templates))
+      (setq templates (alist-get (car templates) my/command-templates)))
+    (list start (point) templates
+	  :exclusive 'no
+
+	  :exit-function
+	  (lambda (_str status)
+	    (when (memq status '(finished sole))
+	      (save-excursion (goto-char (- start 1)) (delete-char 1))))
+
+	  :annotation-function
+	  (lambda (cand)
+	    (when-let* ((annotation (cdr (assoc cand templates))))
+	      (propertize (concat "   " annotation) 'face font-lock-comment-face)))
+	  )))
+
+(add-hook 'minibuffer-setup-hook
+          (lambda ()
+	    (setq my/mb-command (or current-minibuffer-command this-command))
+            (add-hook 'completion-at-point-functions #'my/command-capf nil t)))
 
 (setq yas-snippet-dirs '("~/.emacs.d/snippets"))
 (require 'yasnippet)
@@ -96,10 +142,10 @@ string).  It returns t if a new completion is found, nil otherwise."
       (progn
 	(if old (he-reset-string))
 	())
-      (progn
-	(he-substitute-string (car he-expand-list))
-	(setq he-expand-list (cdr he-expand-list))
-	t)))
+    (progn
+      (he-substitute-string (car he-expand-list))
+      (setq he-expand-list (cdr he-expand-list))
+      t)))
 
 (defun he-flexible-abbrev-collect (str)
   "Find and collect all words that flex-matches STR.
@@ -131,11 +177,11 @@ about what flexible matching means in this context."
 
 (setq hippie-expand-try-functions-list
       '(yas-hippie-try-expand
-	
+
 	try-expand-dabbrev
         try-expand-dabbrev-from-kill
         try-expand-dabbrev-all-buffers
-	
+
 	my/try-expand-list
         try-expand-list
 	try-expand-line 		;It is `C-u 7 M-/'
@@ -171,9 +217,9 @@ about what flexible matching means in this context."
 
 (require 'shell)
 (dolist (hook (list
-               'term-mode-hook
+	       'term-mode-hook
 	       'shell-mode-hook
-               ))
+	       ))
   (add-hook hook #'(lambda () (yas-minor-mode -1))))
 
 (require 'auto-yasnippet)
