@@ -139,7 +139,7 @@ unify pi's two label styles (`\"<path>\"' / `N paths') into the latter."
               :around #'my-agent-shell--permission-advice)
 
   ;;; 选项过长时每项一行
-  (defcustom my-agent-shell--permission-multiline-max-width 100
+  (defcustom my-agent-shell--permission-multiline-max-width 160
     "Split permission options onto separate lines when the row is wider.
 Width is measured in columns (`string-width'), so CJK text counts
 double."
