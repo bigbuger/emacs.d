@@ -479,6 +479,7 @@ ARG is pass to `sp-end-of-sexp'"
 
   :bind
   (("C-c j"	.	avy-goto-word-1)
+   ("C-c y"	.	avy-copy-line)
    ("C-c C-j"	.	avy-goto-word-1)
    ("M-g w"	.	avy-goto-word-or-subword-1)
    ("M-g M-w"	.	avy-goto-word-or-subword-1)
