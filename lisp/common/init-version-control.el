@@ -136,6 +136,14 @@ instead of the hash, like `kill-ring-save' would."
 (defun add-d-to-ediff-mode-map () (define-key ediff-mode-map "d" 'ediff-copy-both-to-C))
 (add-hook 'ediff-keymap-setup-hook 'add-d-to-ediff-mode-map)
 
+(defun my/ediff-refine-all-diffs ()
+  "Refine all hunks."
+  (interactive)
+  (unless ediff-control-buffer
+    (user-error "Not in an Ediff session"))
+  (dotimes (i ediff-number-of-differences)
+    (ediff-make-fine-diffs i 'force)))
+
 ;; ediff 解决冲突 会显示 4 个面板，源分支、目标分支、合并结果、ancestore，不知道 ancestore 怎么用，就把他给关了
 (setq ediff-show-ancestor nil)
 
