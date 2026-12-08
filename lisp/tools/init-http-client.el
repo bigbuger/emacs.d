@@ -18,7 +18,9 @@
 		 (display-buffer-reuse-window display-buffer-in-direction)
 		 (direction . right)
 		 (dedicated . t)))
-
+  (setq org-babel-default-header-args:verb
+	'((:op . "send get-body")))
+  
   :init
   (add-to-list 'load-path "~/.emacs.d/lisp/libs/curl-to-elisp")
   (require 'curl-to-elisp)
@@ -34,10 +36,10 @@ For use with Verb-Map-Request property."
     rs)
 
   (defun verb-response-json-get (response &rest path)
-	 "Get var from RESPONSE by PATH."
-	 (apply #'verb-json-get
-		(oref (verb-stored-response response) body)
-		path))
+    "Get var from RESPONSE by PATH."
+    (apply #'verb-json-get
+	   (oref (verb-stored-response response) body)
+	   path))
   )
 
 (use-package impostman
