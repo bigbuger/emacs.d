@@ -78,6 +78,14 @@
 	    (lambda ()
 	      (setq list-buffers-directory (expand-file-name default-directory))))
 
+  (defun agent-shell-company-setup ()
+    (when agent-shell-completion-mode
+      (company-mode 1)
+      ;; replace agent-shell's completion-at-point trigger with a company one
+      (remove-hook 'post-self-insert-hook #'agent-shell--trigger-completion-at-point t)))
+  (add-hook 'agent-shell-completion-mode-hook #'agent-shell-company-setup)
+
+  
   ;;; 权限选项按键，有些 agent (如 pi) 没有返回 kind，另外默认支持的 kind 不多
   (defcustom my-agent-shell--permission-keys
     '(("\\`No, provide reason"	      . "X")
