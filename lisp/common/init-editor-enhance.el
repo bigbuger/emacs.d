@@ -37,6 +37,11 @@ With prefix argument, use full path."
 
 (global-set-key (kbd "M-o") #'insert-current-file-name-at-point)
 
+(add-to-list 'load-path "~/.emacs.d/lisp/libs")
+(require 'point-undo)
+(global-set-key (kbd "s-[") #'point-undo)
+(global-set-key (kbd "s-]") #'point-redo)
+
 (use-package vundo
   :ensure t
   :bind

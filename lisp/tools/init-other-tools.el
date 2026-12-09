@@ -80,31 +80,6 @@
 	 (indent-region (point-min) (point-max))))))
   )
 
-;; 时间戳 <-> 字符串
-(defun my-convert-time (timestamp)
-  "Convert TIMESTAMP to iso8601 and put it into kill ring."
-  (interactive "ntimestamp:")
-  (let ((time-string (format-time-string "%FT%T%z" (seconds-to-time timestamp))))
-    (progn
-      (kill-new time-string)
-      (message "date is: %s" time-string))))
-(defalias 'd2t 'my-convert-time)
-
-(defun my-get-timestamp (time-string)
-  "Convert TIME-STRING to unix timestamp and put it into kill ring."
-  (interactive "stime-string:")
-  (let* ((tl0 (parse-time-string time-string))
-	 (tl-with-out-zone (butlast tl0))
-	 (tl (append (mapcar #'(lambda (i) (if i i 0)) tl-with-out-zone)
-		     (last tl0)))
-	 (et (apply #'encode-time tl))
-	 (time-stamp (format-time-string "%s" et)))
-    (progn
-      (kill-new time-stamp)
-      (message "timestamp is: %s" time-stamp))))
-(defalias 't2d 'my-get-timestamp)
-
-
 (provide 'init-other-tools)
 
 ;;; init-other-tools.el ends here
