@@ -25,7 +25,7 @@
   (setq agent-shell-google-gemini-acp-command '("gemini" "--acp"))
   (setq agent-shell-activity-group-header-label-function
 	#'agent-shell-activity-group-tally-label)
-  (setq agent-shell-session-restore-verbosity 'full)
+  ;; (setq agent-shell-session-restore-verbosity 'full)
   (setq agent-shell-prompt-busy-frames '("▶▷▷" "▷▶▷" "▷▷▶")
 	agent-shell-chat--body-indent "   "
 	agent-shell-elicitation--indent "    ")
@@ -197,7 +197,7 @@ double."
   (agent-shell-ediff-mode 1))
 
 (use-package agent-shell-desktop
-  :vc (:url "https://github.com/timfel/agent-shell-desktop.el")
+  :vc (:url "https://github.com/timfel/agent-shell-desktop.el" :rev "6c4e9c52a7bb94a81b7669277d0794698add9f42")
   :after (agent-shell desktop)
   :config
   (agent-shell-desktop-mode 1))
