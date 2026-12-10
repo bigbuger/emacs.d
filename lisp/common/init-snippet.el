@@ -12,6 +12,7 @@
   '((shell-command
      ("grep -rn " . "递归搜索")
      "find . -name '*' "
+     "fd {filepattern} -X rg --no-heading --with-filename --line-number {regex}"
      ("git reset --soft $(git merge-base master HEAD)" . "git 合并")
      ("debugpy --listen 0.0.0.0:5678 --wait-for-client " . "python debug, 等待 attach"))
     (compile shell-command)
@@ -21,7 +22,11 @@
     (dired-do-shell-command
      ("(cd `?` && " . "cd 进每个选中的目录之后执行， 用 () 括起来是为了起子 shell， 保证每次都回到原来的目录")
      ("(cd $(dirname `?`) && ./$(basename `?`))" . "cd 进每个选中的文件所在目录并执行对应文件, 用 () 括起来是为了起子 shell， 保证每次都回到原来的目录"))
-    (dired-do-async-shell-command dired-do-shell-command))
+    (dired-do-async-shell-command dired-do-shell-command)
+
+    (grep
+     "grep -rn "
+     "fd {filepattern} -X rg --no-heading --with-filename --line-number {regex}"))
   "Command templates in minibuffer.")
 
 (defun my/command-capf ()
