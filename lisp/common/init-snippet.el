@@ -31,20 +31,12 @@
 
 (defun my/command-capf ()
   "Capf for shell command templates, using in minibuffer which call by `shell' or `compile'.
-When input Start with `?', this can be complete the templates in `my/command-templates'"
-  (when-let* ((templates (alist-get my/mb-command my/command-templates))
-	      (start (save-excursion
-		       (when (re-search-backward "?" (minibuffer-prompt-end) t)
-			 (1+ (point))))))
+This can be complete the templates in `my/command-templates'"
+  (when-let* ((templates (alist-get my/mb-command my/command-templates)))
     (when (symbolp (car templates))
       (setq templates (alist-get (car templates) my/command-templates)))
-    (list start (point) templates
+    (list (point) (point) templates
 	  :exclusive 'no
-
-	  :exit-function
-	  (lambda (_str status)
-	    (when (memq status '(finished sole))
-	      (save-excursion (goto-char (- start 1)) (delete-char 1))))
 
 	  :annotation-function
 	  (lambda (cand)
@@ -52,10 +44,55 @@ When input Start with `?', this can be complete the templates in `my/command-tem
 	      (propertize (concat "   " annotation) 'face font-lock-comment-face)))
 	  )))
 
+(defun my/tldr-commands (cmd)
+  "Parse tldr `CMD' result, and return a commands collections with doc annotation pairs."
+  (when (executable-find "tldr")
+    (let* ((raw (shell-command-to-string (format "tldr --short-options --raw %s" cmd)))
+	   (items (cdr (split-string raw "^-" t "[ \f\t\n\r\v]+"))))
+      (mapcar (lambda (item)
+		(let* ((sp (split-string item "`" t "[ \f\t\n\r\v:：]+")))
+		  (cons (cadr sp) (car sp))))
+	      items))))
+
+(defvar tldr-capf-enable-minibuffer-commands
+  '(shell-command
+    compile
+    dired-do-shell-command
+    dired-do-async-shell-command
+
+    projectile-run-project
+    projectile-test-project
+    projectile-compile-project))
+
+(defun my/tldr-capf ()
+  "Capf of shell command by tldr."
+  (when (memq my/mb-command tldr-capf-enable-minibuffer-commands)
+    (let* ((bds (bounds-of-thing-at-point 'word))
+           (start (car bds))
+           (end (cdr bds))
+	   (word (buffer-substring-no-properties start end)))
+      (let ((cmds (my/tldr-commands word)))
+	(list start end (mapcar #'car cmds)
+	      :exclusive 'no
+
+	      :annotation-function
+	      (lambda (cand)
+		(when-let* ((annotation (cdr (assoc cand cmds))))
+		  (propertize (concat "   " annotation) 'face font-lock-comment-face))))))))
+
+(defun my/tldr-or-templetions-completion-at-point ()
+  "Use tldr to do completion or use `my/command-templates' when that is no word at point."
+  (interactive)
+  (let ((completion-at-point-functions
+	 (if (word-at-point t)
+	     #'my/tldr-capf
+	   #'my/command-capf)))
+    (completion-at-point)))
+(define-key minibuffer-mode-map (kbd "C-c ?") #'my/tldr-or-templetions-completion-at-point)
+
 (add-hook 'minibuffer-setup-hook
           (lambda ()
-	    (setq my/mb-command (or current-minibuffer-command this-command))
-            (add-hook 'completion-at-point-functions #'my/command-capf nil t)))
+	    (setq my/mb-command (or current-minibuffer-command this-command))))
 
 (setq yas-snippet-dirs '("~/.emacs.d/snippets"))
 (require 'yasnippet)
