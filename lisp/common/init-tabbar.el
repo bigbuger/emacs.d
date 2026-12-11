@@ -44,6 +44,8 @@
      ;; acp
      (string-prefix-p "acp-client-stderr" name)
 
+     ;; pele
+     (string= "pele-completions" name)
      )))
 
 
