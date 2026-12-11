@@ -33,7 +33,7 @@
 	  (message "Copy line %d into killring" startline)
 	(message "Copy line %d to line %d into killring" startline endline)))))
 
-(global-set-key (kbd "M-S-<backspace>") 'my-copy-line)
+(global-set-key (kbd "C-c w") 'my-copy-line)
 
 (defun my-new-line ()
   "Insert new line."
