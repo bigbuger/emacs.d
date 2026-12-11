@@ -143,6 +143,16 @@ Output example:`
   (org-babel-duckdb-queue-position 'bottom) ; or 'side
 
   :config
+
+  (defun fix-ob-duckdb-header (result)
+    "fix duckdb table `RESULT' hline."
+    (if (consp result)
+	`(,(car result)
+	  hline
+	  ,@(cdr result))
+      result))
+  (advice-add 'org-babel-duckdb-table-or-scalar :filter-return #'fix-ob-duckdb-header)
+  
   (org-babel-do-load-languages
    'org-babel-load-languages
    (append org-babel-load-languages '((duckdb . t)))))
