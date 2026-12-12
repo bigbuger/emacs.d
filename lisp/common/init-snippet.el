@@ -12,7 +12,8 @@
   '((shell-command
      ("grep -rn " . "递归搜索")
      "find . -name '*' "
-     "fd {filepattern} -X rg --no-heading --with-filename --line-number {regex}"
+     "rg --colors 'path:none' --colors 'line:none' --colors 'column:none' --null --vimgrep --search-zip "
+     "fd {filepattern} -X rg --colors 'path:none' --colors 'line:none' --colors 'column:none' --null --vimgrep --search-zip "
      ("git reset --soft $(git merge-base master HEAD)" . "git 合并")
      ("debugpy --listen 0.0.0.0:5678 --wait-for-client " . "python debug, 等待 attach"))
     (compile shell-command)
@@ -26,7 +27,8 @@
 
     (grep
      "grep -rn "
-     "fd {filepattern} -X rg --no-heading --with-filename --line-number {regex}"))
+     "rg --colors 'path:none' --colors 'line:none' --colors 'column:none' --null --vimgrep --search-zip "
+     "fd {filepattern} -X rg --colors 'path:none' --colors 'line:none' --colors 'column:none' --null --vimgrep --search-zip "))
   "Command templates in minibuffer.")
 
 (defun my/command-capf ()
