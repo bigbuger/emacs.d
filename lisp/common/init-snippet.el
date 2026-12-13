@@ -46,14 +46,30 @@ This can be complete the templates in `my/command-templates'"
 	      (propertize (concat "   " annotation) 'face font-lock-comment-face)))
 	  )))
 
+(defcustom tldr-capf-options-style
+  'long
+  "Style of tldr options."
+  :type '(choice
+          (const :tag "long" long)
+          (const :tag "short" short)))
+
+(defconst tldr-options-regex
+  (rx (: "{{[" (group (*? any)) "|" (group (*? any)) "]}}")))
+
 (defun my/tldr-commands (cmd)
   "Parse tldr `CMD' result, and return a commands collections with doc annotation pairs."
   (when (executable-find "tldr")
-    (let* ((raw (shell-command-to-string (format "tldr --short-options --raw %s" cmd)))
+    (let* ((raw (shell-command-to-string (format "tldr --raw %s" cmd)))
 	   (items (cdr (split-string raw "^-" t "[ \f\t\n\r\v]+"))))
       (mapcar (lambda (item)
-		(let* ((sp (split-string item "`" t "[ \f\t\n\r\v:：]+")))
-		  (cons (cadr sp) (car sp))))
+		(let* ((sp (split-string item "`" t "[ \f\t\n\r\v:：]+"))
+		       (cmd (cadr sp))
+		       (annotation (car sp))
+		       (option-group (pcase tldr-options-regex
+				       (long "\\2")
+				       (_ "\\1"))))
+		  (setq cmd (replace-regexp-in-string tldr-options-regex option-group cmd))
+		  (cons cmd annotation)))
 	      items))))
 
 (defvar tldr-capf-enable-minibuffer-commands
