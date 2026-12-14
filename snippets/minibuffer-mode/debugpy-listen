@@ -1,0 +1,6 @@
+# -*- mode: snippet -*-
+# name: debugpy listing
+# condition: (my/minibuffer-current-command-shellp)
+# key: debugpylisten
+# --
+debugpy --listen 0.0.0.0:5678 --wait-for-client 

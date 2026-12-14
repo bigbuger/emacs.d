@@ -1,0 +1,5 @@
+# -*- mode: snippet -*-
+# name: cd in each file's dir and run it
+# condition: (string-match-p "[!&] on .*?:" (minibuffer-prompt))
+# --
+(cd \$(dirname \`?\`) && ./\$(basename \`?\`))

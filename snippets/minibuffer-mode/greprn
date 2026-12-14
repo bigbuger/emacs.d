@@ -1,0 +1,6 @@
+# -*- mode: snippet -*-
+# name: grep recursion
+# condition: (or (my/minibuffer-current-command-shellp) (equal current-minibuffer-command 'grep))
+# key: rgrep
+# --
+grep -rn 

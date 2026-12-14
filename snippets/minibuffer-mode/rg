@@ -1,0 +1,6 @@
+# -*- mode: snippet -*-
+# name: rg
+# condition: (or (my/minibuffer-current-command-shellp) (equal current-minibuffer-command 'grep))
+# key: rg
+# --
+rg --colors 'path:none' --colors 'line:none' --colors 'column:none' --null --vimgrep --search-zip $0

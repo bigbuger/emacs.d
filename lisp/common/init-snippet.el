@@ -1,51 +1,9 @@
 ;;; init-snippet.el --- 文字模版相关工具  -*- lexical-binding: t; -*-
-;;yasnippet
 
 ;;; Commentary:
 ;;
 
 ;;; Code:
-
-(defvar-local my/mb-command nil)
-
-(defcustom my/command-templates
-  '((shell-command
-     ("grep -rn " . "递归搜索")
-     "find . -name '*' "
-     "rg --colors 'path:none' --colors 'line:none' --colors 'column:none' --null --vimgrep --search-zip "
-     "fd {filepattern} -X rg --colors 'path:none' --colors 'line:none' --colors 'column:none' --null --vimgrep --search-zip "
-     ("git reset --soft $(git merge-base master HEAD)" . "git 合并")
-     ("debugpy --listen 0.0.0.0:5678 --wait-for-client " . "python debug, 等待 attach"))
-    (compile shell-command)
-    (projectile-test-project shell-command)
-    (projectile-run-project shell-command)
-    (projectile-compile-project shell-command)
-    (dired-do-shell-command
-     ("(cd `?` && " . "cd 进每个选中的目录之后执行， 用 () 括起来是为了起子 shell， 保证每次都回到原来的目录")
-     ("(cd $(dirname `?`) && ./$(basename `?`))" . "cd 进每个选中的文件所在目录并执行对应文件, 用 () 括起来是为了起子 shell， 保证每次都回到原来的目录"))
-    (dired-do-async-shell-command dired-do-shell-command)
-
-    (grep
-     "grep -rn "
-     "rg --colors 'path:none' --colors 'line:none' --colors 'column:none' --null --vimgrep --search-zip "
-     "fd {filepattern} -X rg --colors 'path:none' --colors 'line:none' --colors 'column:none' --null --vimgrep --search-zip "))
-  "Command templates in minibuffer.")
-
-(defun my/command-capf ()
-  "Capf for shell command templates, using in minibuffer which call by `shell' or `compile'.
-This can be complete the templates in `my/command-templates'"
-  (when-let* ((templates (alist-get my/mb-command my/command-templates)))
-    (when (symbolp (car templates))
-      (setq templates (alist-get (car templates) my/command-templates)))
-    (list (point) (point) templates
-	  :exclusive 'no
-
-	  :annotation-function
-	  (lambda (cand)
-	    (when-let* ((annotation (cdr (assoc cand templates))))
-	      (propertize (concat "   " annotation) 'face font-lock-comment-face)))
-	  )))
-
 (defcustom tldr-capf-options-style
   'long
   "Style of tldr options."
@@ -101,11 +59,11 @@ This can be complete the templates in `my/command-templates'"
 (defun my/tldr-or-templetions-completion-at-point ()
   "Use tldr to do completion or use `my/command-templates' when that is no word at point."
   (interactive)
-  (let ((completion-at-point-functions
-	 (if (word-at-point t)
-	     #'my/tldr-capf
-	   #'my/command-capf)))
-    (completion-at-point)))
+  (if (word-at-point t)
+      (let ((completion-at-point-functions
+	     #'my/tldr-capf))
+	(completion-at-point))
+    (yas-insert-snippet)))
 (define-key minibuffer-mode-map (kbd "C-c ?") #'my/tldr-or-templetions-completion-at-point)
 
 (add-hook 'minibuffer-setup-hook
@@ -115,6 +73,12 @@ This can be complete the templates in `my/command-templates'"
 (setq yas-snippet-dirs '("~/.emacs.d/snippets"))
 (require 'yasnippet)
 (yas-global-mode 1)
+
+(defun my/minibuffer-current-command-shellp ()
+  "Helper for yasnippet condition.  Check if is need to runn shell comand."
+  (or (memq current-minibuffer-command '(shell-command async-shell-command compile))
+      (member (minibuffer-prompt) (mapcar (lambda (p) (plist-get p :prompt)) projectile--lifecycle-phases))))
+
 (add-hook 'minibuffer-setup-hook 'yas-minor-mode)
 
 

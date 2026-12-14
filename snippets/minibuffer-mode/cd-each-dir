@@ -1,0 +1,5 @@
+# -*- mode: snippet -*-
+# name: cd in each dir
+# condition: (string-match-p "[!&] on .*?:" (minibuffer-prompt))
+# --
+(cd \`?\` && $0)
