@@ -14,6 +14,9 @@
 (defconst tldr-options-regex
   (rx (: "{{[" (group (*? any)) "|" (group (*? any)) "]}}")))
 
+(defconst tldr-placeholder-regex
+  (rx (: "{{" (group (*? (not (or "[" "}")))) "}}")))
+
 (defun my/tldr-commands (cmd)
   "Parse tldr `CMD' result, and return a commands collections with doc annotation pairs."
   (when (executable-find "tldr")
@@ -51,6 +54,13 @@
 	(list start end (mapcar #'car cmds)
 	      :exclusive 'no
 
+	      :exit-function
+	      (lambda (str status)
+		(when (and (functionp 'yas-expand-snippet)
+			   (memq status '(finished sole)))
+		  (let ((snippet (format "%s$0" (replace-regexp-in-string tldr-placeholder-regex "${\\1}" str))))
+		    (yas-expand-snippet snippet start (point)))))
+	      
 	      :annotation-function
 	      (lambda (cand)
 		(when-let* ((annotation (cdr (assoc cand cmds))))
