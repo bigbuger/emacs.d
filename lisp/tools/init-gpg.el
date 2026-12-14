@@ -12,6 +12,9 @@
 (setq epa-pinentry-mode 'loopback)
 (setq auth-sources '("~/.authinfo.gpg"))
 
+(use-package totp
+  :commands (totp-widget totp totp-copy-pin-as-kill))
+
 (provide 'init-gpg)
 
 ;;; init-gpg.el ends here
