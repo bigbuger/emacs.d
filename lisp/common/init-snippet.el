@@ -45,34 +45,34 @@
 
 (defun my/tldr-capf ()
   "Capf of shell command by tldr."
-  (when (memq my/mb-command tldr-capf-enable-minibuffer-commands)
-    (let* ((bds (bounds-of-thing-at-point 'word))
-           (start (car bds))
-           (end (cdr bds))
-	   (word (buffer-substring-no-properties start end)))
-      (let ((cmds (my/tldr-commands word)))
-	(list start end (mapcar #'car cmds)
-	      :exclusive 'no
+  (let* ((bds (bounds-of-thing-at-point 'word))
+         (start (car bds))
+         (end (cdr bds))
+	 (word (buffer-substring-no-properties start end)))
+    (let ((cmds (my/tldr-commands word)))
+      (list start end (mapcar #'car cmds)
+	    :exclusive 'no
 
-	      :exit-function
-	      (lambda (str status)
-		(when (and (functionp 'yas-expand-snippet)
-			   (memq status '(finished sole)))
-		  (let ((snippet (format "%s$0" (replace-regexp-in-string tldr-placeholder-regex "${\\1}" str))))
-		    (yas-expand-snippet snippet start (point)))))
-	      
-	      :annotation-function
-	      (lambda (cand)
-		(when-let* ((annotation (cdr (assoc cand cmds))))
-		  (propertize (concat "   " annotation) 'face font-lock-comment-face))))))))
+	    :exit-function
+	    (lambda (str status)
+	      (when (and (functionp 'yas-expand-snippet)
+			 (memq status '(finished sole)))
+		(let ((snippet (format "%s$0" (replace-regexp-in-string tldr-placeholder-regex "${\\1}" str))))
+		  (yas-expand-snippet snippet start (point)))))
+	    
+	    :annotation-function
+	    (lambda (cand)
+	      (when-let* ((annotation (cdr (assoc cand cmds))))
+		(propertize (concat "   " annotation) 'face font-lock-comment-face)))))))
 
 (defun my/tldr-or-templetions-completion-at-point ()
   "Use tldr to do completion or use `my/command-templates' when that is no word at point."
   (interactive)
   (if (word-at-point t)
-      (let ((completion-at-point-functions
-	     #'my/tldr-capf))
-	(completion-at-point))
+      (when (my/minibuffer-current-command-shellp)
+	(let ((completion-at-point-functions
+	       #'my/tldr-capf))
+	  (completion-at-point)))
     (yas-insert-snippet)))
 (define-key minibuffer-mode-map (kbd "C-c ?") #'my/tldr-or-templetions-completion-at-point)
 
