@@ -457,7 +457,8 @@ ARG is pass to `sp-end-of-sexp'"
   :if (>= emacs-major-version 31)
   :config
   (setq hs-indicator-type nil) ;; Emacs 31 show at eol
-  (setq hs-show-indicators t)
+  (setq hs-show-indicators t
+	hs-display-lines-hidden t)
   (unbind-key "<left-fringe> <mouse-1>" hs-minor-mode-map) ;; #'hs-indicator-mouse-toggle-hiding，留给 debug 打断点用
   (unbind-key "<left-margin> <mouse-1>" hs-indicators-map)
 
