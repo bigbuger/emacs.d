@@ -57,13 +57,26 @@
 	    (lambda (str status)
 	      (when (and (functionp 'yas-expand-snippet)
 			 (memq status '(finished sole)))
-		(let ((snippet (format "%s$0" (replace-regexp-in-string tldr-placeholder-regex "${\\1}" str))))
+		(let ((start
+		       (if (bound-and-true-p company-candidates)
+			   ;; company-capf call `completion-at-point-functions' twice, and in 2nd, can not bound word, I don't know why. Just make it happy
+			   (- company-point (length company-prefix))
+			 start))
+		      (snippet (format "%s$0" (replace-regexp-in-string tldr-placeholder-regex "${\\1}" str))))
 		  (yas-expand-snippet snippet start (point)))))
-	    
+
 	    :annotation-function
 	    (lambda (cand)
 	      (when-let* ((annotation (cdr (assoc cand cmds))))
 		(propertize (concat "   " annotation) 'face font-lock-comment-face)))))))
+
+(with-eval-after-load 'company
+  (defun company-tldr ()
+    (interactive)
+    (let ((completion-at-point-functions #'my/tldr-capf))
+      (call-interactively #'company-capf)))
+  (with-eval-after-load 'sh-script
+    (define-key sh-mode-map (kbd "C-c ?") #'company-tldr))) ;; orig smie-config-show-indent, I don't use it.
 
 (defun my/tldr-or-templetions-completion-at-point ()
   "Use tldr to do completion or use `my/command-templates' when that is no word at point."
