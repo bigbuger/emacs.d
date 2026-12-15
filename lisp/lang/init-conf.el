@@ -1,10 +1,12 @@
-;;; init-toml.el --- toml config
+;;; init-conf.el --- conf files
 
 
 ;;; Commentary:
 ;; 
 
 ;;; Code:
+
+(add-to-list 'auto-mode-alist '("\\.env.*$" . conf-mode))
 
 ;; cargo install taplo-cli --features lsp
 ;; (use-package lsp-mode
@@ -15,6 +17,6 @@
   :hook
   (conf-toml-mode . topsy-mode))
 
-(provide 'init-toml)
+(provide 'init-conf)
 
-;;; init-toml.el ends here
+;;; init-conf.el ends here
