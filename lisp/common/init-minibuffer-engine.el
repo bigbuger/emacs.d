@@ -793,6 +793,52 @@ targets."
       (find-file (consult--find prompt builder pattern)))))
 (global-set-key (kbd "C-c a") #'consult-fd-other-file)
 
+;; copy from https://brainbaking.com/post/2026/02/a-note-on-file-history-in-emacs/
+(defun consult-local-history ()
+  "Consult Emacs backup history using diff-buff piped in consult preview."
+  (interactive)
+  (require 'diff)
+  (let* ((filename (buffer-file-name))
+	 (files (file-backup-file-names filename))
+	 (candidates (mapcar (lambda (f)
+			       (cons (format-time-string "%Y-%m-%d %H:%M:%S"
+							 (file-attribute-modification-time (file-attributes f)))
+				     f))
+			     files))
+	 (diff-buf-name (format "*Diff backup: %s*" filename)))
+
+    (unless files (user-error "No backups found in %s" backup-dir))
+
+    (consult--read
+     candidates
+     :prompt (format "Diff History: (%s)" filename)
+     :sort nil
+     :require-match t
+     :lookup #'consult--lookup-cdr
+     :state (lambda (action cand)
+              (pcase action
+		('preview
+		 (when cand
+                   (let ((diff-buf (diff-no-select cand filename "-u" t (get-buffer-create diff-buf-name))))
+                     (display-buffer diff-buf))))
+		('exit
+		 (when-let* ((diff-buf (get-buffer diff-buf-name)))
+                   (delete-windows-on diff-buf)
+		   (kill-buffer diff-buf)))
+		('return
+		 (when cand
+		   (when-let* ((diff-buf (or (get-buffer diff-buf-name)
+					     (diff-no-select cand filename "-u" t (get-buffer-create diff-buf-name)))))
+		     (display-buffer diff-buf)
+		     (select-window (get-buffer-window diff-buf))))))))))
+
+(add-to-list 'display-buffer-alist
+	     '("\\*Diff backup:.*\\*"
+	       display-buffer-in-side-window
+	       (side . right)
+	       (window-width . 0.4)))
+
+
 ;; Consult users will also want the embark-consult package.
 (use-package embark-consult
   :ensure t ; only need to install it, embark loads it after consult if found
