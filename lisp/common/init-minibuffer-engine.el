@@ -783,8 +783,14 @@ targets."
 (defun consult-fd-other-file ()
   "Use fd find other file which name like current `buffer' in project."
   (interactive)
-  (let ((pattern (concat (replace-regexp-in-string "\\..*$" "" (file-name-base buffer-file-name)) "[^/]*?$")))
-    (consult-fd nil (concat pattern " -tf"))))
+  (let* ((current (file-name-nondirectory buffer-file-name))
+	 (pattern (concat (replace-regexp-in-string "\\..*$" "" (file-name-base buffer-file-name)) "[^/]*?$"))
+	 (consult-fd-args (append consult-fd-args (list (format "--exclude %s" current) "--type=f"))))
+    ;; copy from `consult-fd', need to chanage prompt
+    (pcase-let* ((`(,prompt ,paths ,dir) (consult--directory-prompt (format "Other file like %s" current) nil))
+		 (default-directory dir)
+		 (builder (consult--fd-make-builder paths)))
+      (find-file (consult--find prompt builder pattern)))))
 (global-set-key (kbd "C-c a") #'consult-fd-other-file)
 
 ;; Consult users will also want the embark-consult package.
