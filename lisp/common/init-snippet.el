@@ -17,7 +17,7 @@
 (defconst tldr-placeholder-regex
   (rx (: "{{" (group (*? (not (or "[" "}")))) "}}")))
 
-(defun my/tldr-commands (cmd)
+(defun tldr-commands (cmd)
   "Parse tldr `CMD' result, and return a commands collections with doc annotation pairs."
   (when (executable-find "tldr")
     (let* ((raw (shell-command-to-string (format "tldr --raw %s" cmd)))
@@ -26,7 +26,7 @@
 		(let* ((sp (split-string item "`" t "[ \f\t\n\r\v:：]+"))
 		       (cmd (cadr sp))
 		       (annotation (car sp))
-		       (option-group (pcase tldr-options-regex
+		       (option-group (pcase tldr-capf-options-style
 				       (long "\\2")
 				       (_ "\\1"))))
 		  (setq cmd (replace-regexp-in-string tldr-options-regex option-group cmd))
@@ -43,26 +43,30 @@
     projectile-test-project
     projectile-compile-project))
 
-(defun my/tldr-capf ()
+(defun tldr-capf ()
   "Capf of shell command by tldr."
   (let* ((bds (bounds-of-thing-at-point 'word))
          (start (car bds))
          (end (cdr bds))
 	 (word (buffer-substring-no-properties start end)))
-    (let ((cmds (my/tldr-commands word)))
+    (let ((cmds (tldr-commands word)))
       (list start end (mapcar #'car cmds)
 	    :exclusive 'no
 
 	    :exit-function
-	    (lambda (str status)
-	      (when (and (functionp 'yas-expand-snippet)
-			 (memq status '(finished sole)))
-		(let ((start
-		       (if (bound-and-true-p company-candidates)
-			   ;; company-capf call `completion-at-point-functions' twice, and in 2nd, can not bound word, I don't know why. Just make it happy
-			   (- company-point (length company-prefix))
-			 start))
-		      (snippet (format "%s$0" (replace-regexp-in-string tldr-placeholder-regex "${\\1}" str))))
+	    (lambda (str _status)
+	      (when (functionp 'yas-expand-snippet)
+		(let* ((start
+			(if (bound-and-true-p company-candidates)
+			    ;; company-capf call `completion-at-point-functions' twice, and in 2nd, can not bound word, I don't know why. Just make it happy
+			    (- company-point (length company-prefix))
+			  start))
+		       (yas-wrap-around-region nil)
+		       (yas-indent-line 'none)
+		       (yas-also-auto-indent-first-line nil)
+		       (snippet (concat (string-trim (replace-regexp-in-string tldr-placeholder-regex "${\\1}" str))
+					(when (and (minibufferp) (>= (point) (point-max))) " ") ;; add space at end, if not, yasnippet will add an newline at end. Ugly
+					"$0")))
 		  (yas-expand-snippet snippet start (point)))))
 
 	    :annotation-function
@@ -70,24 +74,30 @@
 	      (when-let* ((annotation (cdr (assoc cand cmds))))
 		(propertize (concat "   " annotation) 'face font-lock-comment-face)))))))
 
+(defun tldr-complete ()
+  "Complete shell command by tldr."
+  (interactive)
+  (let ((completion-at-point-functions
+	 #'tldr-capf))
+    (completion-at-point)))
+
+(defun company-tldr ()
+  (interactive)
+  (let ((completion-at-point-functions #'tldr-capf))
+    (call-interactively #'company-capf)))
+
 (with-eval-after-load 'company
-  (defun company-tldr ()
-    (interactive)
-    (let ((completion-at-point-functions #'my/tldr-capf))
-      (call-interactively #'company-capf)))
   (with-eval-after-load 'sh-script
     (define-key sh-mode-map (kbd "C-c ?") #'company-tldr))) ;; orig smie-config-show-indent, I don't use it.
 
-(defun my/tldr-or-templetions-completion-at-point ()
+(defun tldr-or-templetions-completion-at-point ()
   "Use tldr to do completion or use `my/command-templates' when that is no word at point."
   (interactive)
   (if (word-at-point t)
       (when (my/minibuffer-current-command-shellp)
-	(let ((completion-at-point-functions
-	       #'my/tldr-capf))
-	  (completion-at-point)))
+	(tldr-complete))
     (yas-insert-snippet)))
-(define-key minibuffer-mode-map (kbd "C-c ?") #'my/tldr-or-templetions-completion-at-point)
+(define-key minibuffer-mode-map (kbd "C-c ?") #'tldr-or-templetions-completion-at-point)
 
 (add-hook 'minibuffer-setup-hook
           (lambda ()
