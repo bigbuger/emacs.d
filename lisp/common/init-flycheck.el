@@ -9,6 +9,8 @@
 (setq flycheck-global-modes '(not org-mode))
 (global-flycheck-mode)
 
+(setq flycheck-check-syntax-automatically-remote nil) ; remote file only check by hand
+
 (add-to-list 'load-path "~/.emacs.d/lisp/libs/flycheck-posframe")
 (require 'flycheck-posframe)
 (setq flycheck-posframe-warning-prefix "⚠ ")

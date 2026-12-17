@@ -340,6 +340,8 @@ ARG is pass to `sp-end-of-sexp'"
 	 (not
 	  (tramp-tramp-file-p (buffer-file-name))) ;; tramp 模式不自动保存
 	 (not
+	  (file-remote-p (buffer-file-name)))
+	 (not
 	  (string-prefix-p "*" (buffer-file-name)))
 	 (not
 	  (string-prefix-p "#" (buffer-file-name))))))
