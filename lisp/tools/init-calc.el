@@ -6,6 +6,8 @@
 
 ;;; Code:
 
+(global-set-key (kbd "C-c C-=") #'calc-embedded-update-formula)
+
 (use-package vertico-calc
   :demand t
   :load-path "~/.emacs.d/lisp/libs/"
