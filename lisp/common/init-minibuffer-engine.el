@@ -604,6 +604,8 @@ selected color."
   (define-key embark-become-file+buffer-map "P" #'projectile-switch-project)
   (define-key embark-become-file+buffer-map "d" #'projectile-find-dir)
 
+  (define-key embark-file-map (kbd "R") 'find-file-read-only)
+  
   :init
   (setq which-key-use-C-h-commands nil
         ;; press C-h after a prefix key, it shows all the possible key bindings and let you choose what you want
