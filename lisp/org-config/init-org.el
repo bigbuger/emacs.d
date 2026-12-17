@@ -234,7 +234,8 @@
 
 
 ;; about org balel
-(setq org-confirm-babel-evaluate nil)
+(setq org-confirm-babel-evaluate nil
+      org-babel-min-lines-for-block-output 2)
 ;; Always redisplay inline images after executing SRC block
 (eval-after-load 'org
   (add-hook 'org-babel-after-execute-hook 'org-redisplay-inline-images))
