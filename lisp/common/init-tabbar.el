@@ -64,6 +64,7 @@
 	(home (expand-file-name "~")))
     (list
      (cond
+      ((when-let* ((remote (file-remote-p file-name))) remote))
       ((string-prefix-p org-roam-directory file-name)
        "Roam")
       ((or
