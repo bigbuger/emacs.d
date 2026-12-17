@@ -600,6 +600,9 @@ selected color."
   ;; (unbind-key "n" embark-region-map) ;; #'narrow-to-region
   (define-key embark-region-map "N" #'narrow-to-region)
 
+  (unbind-key "b" embark-file-map) ;; byte-compile-file
+  (unbind-key "l" embark-file-map) ;; load-file
+
   (define-key embark-become-file+buffer-map "p" #'projectile-find-file)
   (define-key embark-become-file+buffer-map "P" #'projectile-switch-project)
   (define-key embark-become-file+buffer-map "d" #'projectile-find-dir)
