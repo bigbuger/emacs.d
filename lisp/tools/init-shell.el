@@ -20,7 +20,10 @@
 	 ("M-0"       . delete-window)
 	 ("M-1"       . delete-other-windows)
 	 ("M-2"       . split-window-vertically)
-	 ("M-3"       . split-window-horizontally))
+	 ("M-3"       . split-window-horizontally)
+	 :map ghostel-line-mode-map
+	 ("<tab>"     . ghostel-line-mode-complete-or-yas-expand-next-field)
+	 ("C-c ?"     . company-tldr))
   :config
   (setopt ghostel-glyph-scale-floor 1.0)
   (setopt ghostel-mouse-drag-input-mode nil)
@@ -38,7 +41,29 @@ Like normal Emacs `C-k'.  Kill to end of line and put content in kill-ring."
 			  (substitute-command-keys
 			   "Use \\[ghostel-semi-char-mode] swith to Default mode")))))
 
-  (add-hook 'ghostel-mode-hook #'my-set-ghostel-mode-line))
+  (add-hook 'ghostel-mode-hook #'my-set-ghostel-mode-line)
+
+  (defun ghostel-line-mode-complete-or-yas-expand-next-field ()
+    "Try to `yas-next-field' at current cursor position.
+If failed try to complete with `ghostel-line-mode-complete-at-point'"
+    (interactive)
+    (if yas-minor-mode
+	(ignore-errors
+	  (let ((old-point (point))
+		(old-tick (buffer-chars-modified-tick)))
+            (ignore-errors (yas-next-field))
+            (when (and (eq old-point (point))
+                       (eq old-tick (buffer-chars-modified-tick)))
+              (ghostel-line-mode-complete-at-point)))))
+    (ghostel-line-mode-complete-at-point)))
+
+(use-package vertico-posframe
+  :after (vertico ghostel)
+  :config
+  (setf (alist-get 'ghostel-line-mode-complete-at-point vertico-multiform-commands)
+        '(posframe
+	  (vertico-posframe-poshandler . posframe-poshandler-point-bottom-left-corner)
+	  (vertico-posframe-width . 120))))
 
 (use-package consult-ghostel
   :hook (after-init . consult-ghostel-mode)
