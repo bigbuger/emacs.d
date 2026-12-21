@@ -76,3 +76,6 @@
 [submodule "lisp/libs/agent-shell-fork-tree"]
 	path = lisp/libs/agent-shell-fork-tree
 	url = git@github.com:roife/agent-shell-fork-tree.git
+[submodule "lisp/libs/tldr-capf"]
+	path = lisp/libs/tldr-capf
+	url = git@github.com:bigbuger/tldr-capf.git

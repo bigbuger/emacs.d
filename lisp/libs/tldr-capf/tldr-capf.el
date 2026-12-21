@@ -34,7 +34,7 @@
 
 (defcustom tldr-capf-tldr-command
   "tldr --raw"
-  "Command fo tldr.  Must return raw markdonw format."
+  "Command of tldr with args.  Must return raw markdonw format."
   :group 'tldr-capf
   :type '(string))
 
@@ -76,15 +76,29 @@
 	      (when (functionp 'yas-expand-snippet)
 		(let* ((start
 			(if (bound-and-true-p company-candidates)
-			    ;; company-capf call `completion-at-point-functions' twice, and in 2nd, can not bound word, I don't know why. Just make it happy
+			    ;; company-capf call `completion-at-point-functions' twice, and in 2nd, can not bound word
+			    ;; I don't know why. Just make it happy
 			    (- company-point (length company-prefix))
 			  start))
 		       (yas-wrap-around-region nil)
 		       (yas-indent-line 'none)
 		       (yas-also-auto-indent-first-line nil)
-		       (snippet (concat (string-trim (replace-regexp-in-string tldr-placeholder-regex "${\\1}" str))
-					(when (and (minibufferp) (>= (point) (point-max))) " ") ;; add space at end, if not, yasnippet will add an newline at end. Ugly
-					"$0")))
+		       (snippet (concat
+				 (string-trim (replace-regexp-in-string
+					       tldr-placeholder-regex
+					       (lambda (match)
+						 (save-match-data
+						   (let ((s (match-string-no-properties 1 match)))
+						     (format "${%s}"
+							     (if (string-search "|" s)
+								 (format "$$(yas-choose-value '(%s))"
+								(string-join (mapcar (lambda (c) (format "\"%s\"" c))
+										     (split-string s "|"))
+									     " "))
+							s)))))
+					       str))
+				 (when (and (minibufferp) (>= (point) (point-max))) " ") ;; add space at end, if not, yasnippet will add an newline at end. Ugly
+				 "$0")))
 		  (yas-expand-snippet snippet start (point)))))
 
 	    :annotation-function
