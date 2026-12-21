@@ -31,17 +31,16 @@ Like normal Emacs `C-k'.  Kill to end of line and put content in kill-ring."
     (interactive)
     (kill-ring-save (point) (line-end-position))
     (ghostel-send-key "k" "ctrl"))
-  )
 
-(use-package consult-ghostel
-  :config
   (defun my-set-ghostel-mode-line ()
     (setq-local mode-line-misc-info
 		'(:eval (when ghostel--mode-line-tag
 			  (substitute-command-keys
 			   "Use \\[ghostel-semi-char-mode] swith to Default mode")))))
 
-  (add-hook 'ghostel-mode-hook #'my-set-ghostel-mode-line)
+  (add-hook 'ghostel-mode-hook #'my-set-ghostel-mode-line))
+
+(use-package consult-ghostel
   :hook (after-init . consult-ghostel-mode)
   :bind (:map ghostel-semi-char-mode-map
               ("M-r" . consult-ghostel-history)))
