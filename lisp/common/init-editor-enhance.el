@@ -494,6 +494,10 @@ ARG is pass to `sp-end-of-sexp'"
    ("M-g l"	.	avy-goto-line)
    ("M-g M-l"	.	avy-goto-line)))
 
+(use-package ace-pinyin
+  :config
+  (ace-pinyin-global-mode))
+
 ;; Kill text between the point and the character CHAR
 (use-package avy-zap
   :bind (("M-z" . avy-zap-to-char-dwim) ;; ori zap-to-char
