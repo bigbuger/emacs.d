@@ -25,7 +25,8 @@
 ;;; Target finders
 
 (defun agent-shell-embark--target (type target start end)
-  "Return an Embark target of TYPE with TARGET and START..END bounds."
+  "Return an Embark target of TYPE with TARGET and START..END bounds.
+Embark reads a finder result as (TYPE TARGET . BOUNDS)."
   (cons type (cons target (cons start end))))
 
 (defun agent-shell-embark--property-bounds (pos property)
@@ -193,24 +194,22 @@ more specific target was found."
       (kill-new target)
       (message "Copied image path"))))
 
+;;; Table action
+
+(defun agent-shell-embark-copy-table-as-markdown (source)
+  "Copy table SOURCE, the target's markdown, to the kill ring.
+Unlike `agent-shell-copy-as-markdown' this does not go through the
+region: the active table cell's overlay splits the region, which
+would make the renderer fall back to the visible table."
+  (kill-new (substring-no-properties source))
+  (message "Copied as markdown"))
+
 ;;; Turn actions
 
 (defun agent-shell-embark-copy-last-output (_target)
   "Copy the last agent output in the target buffer."
   (with-current-buffer (embark--target-buffer)
     (agent-shell-copy-last-output)))
-
-(defun agent-shell-embark-copy-turn-as-markdown (_target)
-  "Copy the whole current turn as markdown."
-  (with-current-buffer (embark--target-buffer)
-    (let* ((ranges (agent-shell-prompt-ranges))
-           (index (agent-shell-embark--turn-index (point)))
-           (start (and index (map-elt (nth index ranges) :prompt-start)))
-           (end (if (and index (< (1+ index) (length ranges)))
-                    (map-elt (nth (1+ index) ranges) :prompt-start)
-                  (point-max))))
-      (when start
-        (agent-shell-copy-as-markdown start end)))))
 
 (defun agent-shell-embark-fork (_target)
   "Fork the session of the target buffer."
@@ -255,6 +254,7 @@ more specific target was found."
 (defvar-keymap agent-shell-embark-link-map
   :doc "Embark actions for an agent-shell link."
   :parent embark-general-map
+  "m" #'agent-shell-copy-as-markdown
   "RET" #'agent-shell-embark-open-link
   "x" #'agent-shell-embark-open-external)
 
@@ -265,16 +265,19 @@ more specific target was found."
 (defvar-keymap agent-shell-embark-code-map
   :doc "Embark actions for an agent-shell code block."
   :parent embark-general-map
+  "m" #'agent-shell-copy-as-markdown
   "RET" #'embark-copy-as-kill)
 
 (defvar-keymap agent-shell-embark-table-map
   :doc "Embark actions for an agent-shell table."
   :parent embark-general-map
+  "m" #'agent-shell-embark-copy-table-as-markdown
   "RET" #'embark-copy-as-kill)
 
 (defvar-keymap agent-shell-embark-image-map
   :doc "Embark actions for an agent-shell image."
   :parent embark-general-map
+  "m" #'agent-shell-copy-as-markdown
   "RET" #'agent-shell-embark-open-image
   "w" #'agent-shell-embark-copy-image
   "x" #'agent-shell-embark-open-external)
@@ -285,11 +288,12 @@ more specific target was found."
   "t" #'agent-shell-embark-open-transcript
   "f" #'agent-shell-embark-fork
   "l" #'agent-shell-embark-copy-last-output
-  "m" #'agent-shell-embark-copy-turn-as-markdown)
+  "m" #'agent-shell-copy-as-markdown)
 
 (defvar-keymap agent-shell-embark-diff-map
   :doc "Embark actions for an agent-shell diff hunk."
   :parent embark-general-map
+  "m" #'agent-shell-copy-as-markdown
   "RET" #'agent-shell-embark-open-diff-file
   "o" #'agent-shell-embark-open-diff-file)
 
@@ -299,6 +303,9 @@ more specific target was found."
 (add-to-list 'embark-keymap-alist '(agent-shell-image . agent-shell-embark-image-map))
 (add-to-list 'embark-keymap-alist '(agent-shell-turn . agent-shell-embark-turn-map))
 (add-to-list 'embark-keymap-alist '(agent-shell-diff . agent-shell-embark-diff-map))
+
+(add-to-list 'embark-around-action-hooks
+             '(agent-shell-copy-as-markdown embark--mark-target))
 
 ;;;###autoload
 (defun agent-shell-embark--add-finder (finder)
