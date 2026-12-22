@@ -21,7 +21,8 @@
 ;; (rvm-use-default)
 
 ;; gem install pry
-(setq inf-ruby-default-implementation "pry")
+(when (executable-find "pry")
+  (setq inf-ruby-default-implementation "pry"))
 
 ;;(setq inf-ruby-eval-binding "Pry.toplevel_binding")
 (add-hook 'after-init-hook 'inf-ruby-switch-setup)
