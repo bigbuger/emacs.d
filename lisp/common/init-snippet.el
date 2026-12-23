@@ -13,7 +13,7 @@
 (require 'tldr-capf)
 (defun my/minibuffer-current-command-shellp ()
   "Helper for yasnippet condition.  Check if is need to runn shell comand."
-  (or (memq current-minibuffer-command '(shell-command async-shell-command compile))
+  (or (memq my/mb-command '(shell-command async-shell-command compile))
       (member (minibuffer-prompt) (mapcar (lambda (p) (plist-get p :prompt)) projectile--lifecycle-phases))))
 
 (with-eval-after-load 'company
@@ -29,10 +29,6 @@
 	(tldr-complete))
     (yas-insert-snippet)))
 (define-key minibuffer-mode-map (kbd "C-c ?") #'tldr-or-templetions-completion-at-point)
-
-(add-hook 'minibuffer-setup-hook
-          (lambda ()
-	    (setq my/mb-command (or current-minibuffer-command this-command))))
 
 (require 'warnings)
 (add-to-list 'warning-suppress-types '(yasnippet backquote-change))

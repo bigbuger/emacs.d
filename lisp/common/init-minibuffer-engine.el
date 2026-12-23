@@ -10,6 +10,12 @@
 ;; 显示递归 minibuffer 的深度，以防自己忘了，按多几次 <ESC> <ESC> <ESC>
 (minibuffer-depth-indicate-mode)
 
+(defvar my/mb-command nil)
+(add-hook 'minibuffer-setup-hook
+          (lambda ()
+	    (setq my/mb-command (or current-minibuffer-command this-command)))
+	  -99)
+
 ;; modeline line 显示递归编辑状态， 默认的 mode-line 会用方括号展示层级，比较隐患，用这个展示 @ 表示一层, doom-modeline 不展示这玩意了
 (use-package recursion-indicator
   :demand t
@@ -306,10 +312,11 @@ since the whatis index is broken post-SIP."
 			  (list `(,short . ,s-doc)))))))
 		-h-list))))
 
+  
   (defmacro def-consult-help (command exec)
     (let ((options-alist (intern (format "consult-%s-completion-options-alist" exec)))
 	  (capf (intern (format "consult-%s-completion-at-point" exec)))
-	  (adv (intern (format "consult-%s-with-completion-at-point" exec))))
+	  (minibuffer-hook (intern (format "consult-%s-with-completion-at-point" exec))))
       `(progn
 	 (defcustom ,options-alist
 	   (consult--get-completion-options-from-help ,exec)
@@ -326,15 +333,12 @@ This is the function to be used for the hook `completion-at-point-functions'."
 		   :annotation-function
 		   (lambda (cand) (cdr (assoc cand ,options-alist))))))
 
-	 (defun ,adv (orign &rest args)
-	   (minibuffer-with-setup-hook
-	       (:append
-		(lambda ()
-		  (add-hook 'completion-at-point-functions
+	 (defun ,minibuffer-hook ()
+	   (when (eq my/mb-command ,command)
+	     (add-hook 'completion-at-point-functions
 			    #',capf nil t)))
-	     (apply orign args)))
 
-	 (advice-add ,command :around ',adv))))
+	 (add-hook 'minibuffer-setup-hook ',minibuffer-hook))))
   (def-consult-help 'consult-ripgrep "rg")
 
   :config
