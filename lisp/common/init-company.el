@@ -14,6 +14,7 @@
 (setq company-minimum-prefix-length 1)
 (setq company-require-match 'never)
 (setq company-show-quick-access 'left)
+(setq company-dabbrev-downcase nil)
 
 (require 'company-quickhelp)
 (add-hook 'after-init-hook 'company-quickhelp-mode)
