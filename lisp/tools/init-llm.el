@@ -22,10 +22,9 @@
 
   :config
   (setopt agent-shell-elicitation--experimental-feature-enabled t)
-  (setq agent-shell-google-gemini-acp-command '("gemini" "--acp"))
   (setq agent-shell-activity-group-header-label-function
 	#'agent-shell-activity-group-tally-label)
-  ;; (setq agent-shell-session-restore-verbosity 'full)
+  (setq agent-shell-session-restore-verbosity 'first-last)
   (setq agent-shell-prompt-busy-frames '("▶▷▷" "▷▶▷" "▷▷▶")
 	agent-shell-chat--body-indent "   "
 	agent-shell-elicitation--indent "    ")
