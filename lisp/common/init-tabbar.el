@@ -46,6 +46,10 @@
 
      ;; pele
      (string= "pele-completions" name)
+
+     ;; zsh edit command line
+     (string-match-p (rx bos (? "/private") "/tmp/zsh" (* (not "/")) eos)
+		     (or (buffer-file-name) ""))
      )))
 
 
