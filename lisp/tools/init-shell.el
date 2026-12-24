@@ -27,6 +27,7 @@
   :config
   (setopt ghostel-glyph-scale-floor 1.0)
   (setopt ghostel-mouse-drag-input-mode nil)
+  (setopt ghostel-term "xterm-256color") ;; terminfo not support Ghostel in default
 
   (defun my/ghostel-send-C-k-and-kill ()
     "Send `C-k' to ghostel.
