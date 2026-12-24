@@ -16,6 +16,12 @@
 (setq company-show-quick-access 'left)
 (setq company-dabbrev-downcase nil)
 
+;; 新版本的 chilframe 中文字体处理有问题, 会导致显示选项不全, 会退到 company-pseudo-tooltip-unless-just-one-frontend
+(setq-default company-frontends
+              '(company-pseudo-tooltip-unless-just-one-frontend
+                company-preview-if-just-one-frontend
+                company-echo-metadata-frontend))
+
 (require 'company-quickhelp)
 (add-hook 'after-init-hook 'company-quickhelp-mode)
 
