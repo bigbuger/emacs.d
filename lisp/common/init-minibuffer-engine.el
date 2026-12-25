@@ -342,6 +342,7 @@ This is the function to be used for the hook `completion-at-point-functions'."
   (def-consult-help 'consult-ripgrep "rg")
 
   :config
+  (setq consult-preview-key '(:debounce 0.4 any))
   (consult-customize
    consult-ripgrep consult-git-grep consult-grep
    consult-xref
