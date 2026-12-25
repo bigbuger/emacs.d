@@ -9,8 +9,7 @@
 
 ;; Ghostel is a terminal emulator for Emacs powered by libghostty-vt, the VT engine behind the Ghostty terminal.
 (use-package ghostel
-  :bind (("C-c t" . ghostel)
-         :map ghostel-semi-char-mode-map
+  :bind (:map ghostel-semi-char-mode-map
 	 ("M-<left>"  . (lambda () (interactive) (ghostel-send-key "b" "meta")))
 	 ("M-<right>" . (lambda () (interactive) (ghostel-send-key "f" "meta")))
 	 ("M-<up>"    . (lambda () (interactive) (ghostel-send-key "p" "meta")))
@@ -68,8 +67,9 @@ If failed try to complete with `ghostel-line-mode-complete-at-point'"
 
 (use-package consult-ghostel
   :hook (after-init . consult-ghostel-mode)
-  :bind (:map ghostel-semi-char-mode-map
-              ("M-r" . consult-ghostel-history)))
+  :bind (("C-c t" . consult-ghostel)
+	 :map ghostel-semi-char-mode-map
+         ("M-r" . consult-ghostel-history)))
 
 (use-package vertico-posframe
   :after (vertico consult-ghostel)
@@ -79,26 +79,15 @@ If failed try to complete with `ghostel-line-mode-complete-at-point'"
 	  (vertico-posframe-poshandler . posframe-poshandler-point-bottom-left-corner)
 	  (vertico-posframe-width . 80))))
 
-(defun ghostel-projectile (&optional arg)
-  "Start a new Ghostel terminal in the current project's root.
-The buffer name is prefixed with the project name.
-If a buffer already exists for this project, switch to it.
-Otherwise create a new Ghostel buffer.  ARG is passed through to
-`ghostel' and accepts the same universal argument conventions.
-Returns the buffer."
-  (interactive "P")
-  (let ((default-directory (projectile-acquire-root))
-        (ghostel-buffer-name (projectile-generate-process-name "ghostel" arg)))
-    (ghostel arg)))
-
 (with-eval-after-load 'projectile
-  (define-key projectile-command-map (kbd "t") 'ghostel-project))
+  (define-key projectile-command-map (kbd "t") 'projectile-run-ghostel-other-window))
 
 ;; pcmpl-args extends option and argument completion of shell commands read by Emacs.
 ;; It is intended to make shell completion in Emacs comparable to the rather excellent completion provided by both Bash and Zsh.
 (use-package pcmpl-args
   :init
   (defalias 'pcomplete/rg 'pcmpl-args-pcomplete-on-help)
+  (defalias 'pcomplete/fd 'pcmpl-args-pcomplete-on-help)
   (defalias 'pcomplete/jq 'pcmpl-args-pcomplete-on-help))
 
 (defvar pcmpl-git-ref-list-cmd "git for-each-ref refs/ --format='%(refname)'"
