@@ -37,7 +37,8 @@
   :vc (:url "https://github.com/LuciusChen/pele.el.git" :rev "38caadcf29c3b3783a9bb14d0c24646e7b6be376")
   :hook (markdown-mode . pele-markdown-mode)
   :config
-  (setq pele-markdown-hide-source t))
+  (setq pele-markdown-hide-source t)
+  (setq pele-module-directory "~/.emacs.d/modules/pele"))
 
 (use-package mermaid-mode
   :custom

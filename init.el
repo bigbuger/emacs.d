@@ -28,10 +28,6 @@
   (setq mouse-wheel-flip-direction t)
   (set-fontset-font t nil (font-spec :family "Apple Color Emoji") nil 'append))
 
-;; special set for emacs port
-(when (boundp 'mac-carbon-version-string)
-  (load "~/.emacs.d/init-for-emacsport" 'noerror))
-
 (require 'exec-path-from-shell)
 (setq exec-path-from-shell-variables
       (append exec-path-from-shell-variables '("LC_ALL" "LANG" "GOPATH" "GEM_HOME" "GEM_PATH" "JAVA_HOME" "LIBGS" "MPINPUTS")))

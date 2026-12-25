@@ -143,69 +143,6 @@
 	org-roam-ui-browser-function #'xwidget-webkit-browse-url))
 
 
-;; xeft 检索笔记
-(use-package xeft
-  :demand t
-  :bind (:map org-roam-command-map
-	      ("s" . xeft))
-  :init
-  (setq xeft-recursive 'follow-symlinks
-	xeft-directory org-roam-directory
-	xeft-default-extension "org")
-
-  (defvar-local xeft--displayed-by-xeft-p nil)
-
-  (defun xeft--eager-preview()
-    (when-let* ((button (button-at (point)))
-		(path (button-get button 'path)))
-      ;; Kill previously displayed buffer.
-      (when (window-live-p xeft--preview-window)
-	(with-selected-window xeft--preview-window
-          (when xeft--displayed-by-xeft-p
-            (kill-buffer))))
-      ;; Show preview of current selection.
-      (xeft--preview-file path)))
-
-  (add-hook 'xeft-find-file-hook
-            (lambda () (setq xeft--displayed-by-xeft-p t)))
-
-  (advice-add 'xeft-next :after #'xeft--eager-preview)
-  (advice-add 'xeft-previous :after #'xeft--eager-preview)
-
-  (defvar xeft-prompt "🔎: ")
-  
-  (defun xeft-add-prompt ()
-    (progn
-      (goto-char (point-min))
-      (insert (propertize xeft-prompt
-			  'face 'font-lock-keyword-face
-			  'intangible t
-			  'read-only t
-			  'composition t
-			  'front-sticky t
-			  'rear-nonsticky t))))
-  
-  (add-hook 'xeft-mode-hook 'xeft-add-prompt)
-  (add-hook 'xeft-mode-hook
-	    #'(lambda ()
-		(setq header-line-format
-		      (concat "Search node. Can use " (propertize "`AND' `OR' `XOR' `NOT'" 'face 'font-lock-keyword-face) "."))))
-  
-  :config
-  ;; 不想回车创建新文件
-  (unbind-key "RET" xeft-mode-map)
-
-  (setq xeft-ignore-extension image-file-name-extensions)
-  
-  ;; 配合 xeft-add-prompt，覆盖原来读取查询语句的方法，跳过 xeft-prompt, 一定要放在 :config 才能覆盖, use-package 懒加载
-  (defun xeft--get-search-phrase ()
-    "Return the search phrase. Assumes current buffer is a xeft buffer."
-    (save-excursion
-      (goto-char (point-min))
-      (forward-char (length xeft-prompt))
-      (string-trim
-       (buffer-substring-no-properties (point) (line-end-position))))))
-
 (use-package embark-org-roam
   :load-path "~/.emacs.d/lisp/libs/embark-org-roam"
   :after (org-roam embark)
