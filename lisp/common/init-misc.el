@@ -78,6 +78,10 @@
 
 (define-key emacs-lisp-mode-map (kbd "C-c C-d") #'helpful-at-point)
 
+
+(when (executable-find "brew")
+  (setq Info-additional-directory-list '("/opt/homebrew/share/info")))
+
 ;; ace-window 快速通过数字切换到指定窗口
 (require 'ace-window)
 (global-set-key (kbd "C-c o") 'ace-window)

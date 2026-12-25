@@ -25,7 +25,7 @@
   (setq insert-directory-program "gls"))
 (osx-trash-setup)
 
-(setq dired-listing-switches "-a -l -h --time-style=long-iso --group-directories-first") ;; ls 默认参数，size 用xm/xg显示而不是 byte， 长时间格式，将文件夹显示在第一位
+(setq dired-listing-switches "-Ahl --time=creation -t --time-style=long-iso") ;; ls 默认参数，size 用xm/xg显示而不是 byte， 长时间格式
 
 ;; dired-x
 (with-eval-after-load 'dired
@@ -41,6 +41,7 @@
 
 (add-hook 'dired-mode-hook
 	  (lambda ()
+	    (toggle-truncate-lines -1)
 	    (dired-omit-mode 1)
 	    (dired-hide-details-mode 1)
 	    (hl-line-mode 1)
@@ -76,8 +77,7 @@
 (use-package casual
   :ensure t
   :config
-  (setq casual-dired-listing-switches '("--all"
-                                       "--human-readable"
+  (setq casual-dired-listing-switches '("-Ah"
 				       "--time-style=long-iso"))
   :bind (:map dired-mode-map
               ("C-o" . #'casual-dired-tmenu)
