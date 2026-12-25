@@ -63,7 +63,12 @@
 	    (t (buffer-name)))))))
 
 (with-eval-after-load 'consult
-  (setq consult-project-function 'projectile-project-root))
+  (defun consult--projectile-project-function (_may-prompt)
+    "Return project root directory.
+When no project is found and MAY-PROMPT is non-nil ask the user."
+    (projectile-project-root))
+  
+  (setq consult-project-function 'consult--projectile-project-function))
 
 ;; 每个项目独立进行 xref 跳转
 (defvar xref-project-history-hash (make-hash-table :test 'equal)
