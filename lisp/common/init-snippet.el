@@ -9,6 +9,27 @@
 (require 'yasnippet)
 (yas-global-mode 1)
 
+;; Copy from https://blog.iany.me/2012/03/use-popup-isearch-for-yasnippet-prompt/
+(require 'popup)
+(defun yas-popup-isearch-prompt (prompt choices &optional display-fn)
+  (when (featurep 'popup)
+    (popup-menu*
+     (mapcar
+      (lambda (choice)
+        (popup-make-item
+         (or (and display-fn (funcall display-fn choice))
+             choice)
+         :value choice))
+      choices)
+     :prompt prompt
+     ;; start isearch mode immediately
+     :isearch t
+     )))
+
+(setq yas-prompt-functions '(yas-popup-isearch-prompt
+			     yas-completing-read
+			     yas-no-prompt))
+
 (add-to-list 'load-path "~/.emacs.d/lisp/libs/tldr-capf")
 (require 'tldr-capf)
 (defun my/minibuffer-current-command-shellp ()
