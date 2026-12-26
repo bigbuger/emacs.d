@@ -3,7 +3,7 @@
 
 
 ;;; Commentary:
-;; 
+;;
 
 ;;; Code:
 
@@ -128,82 +128,59 @@
   (pulsar-global-mode 1)
   :config
   (setq pulsar-face 'pulsar-yellow)
-  (setq pulsar-pulse-region-functions nil)
+  (setq pulsar-pulse-region-functions nil) ;; use goggles to do this.
   (delete 'delete-other-windows pulsar-pulse-functions)
 
   (remove-hook 'consult-after-jump-hook 'recenter)
   (add-hook 'consult-after-jump-hook #'pulsar-recenter-center)
-  (add-hook 'next-error-hook #'pulsar-pulse-line)
 
-  (add-to-list 'pulsar-pulse-functions #'narrow-to-defun)
-  (add-to-list 'pulsar-pulse-functions #'narrow-to-page)
-  (add-to-list 'pulsar-pulse-functions #'narrow-to-region)
-  
-  (add-to-list 'pulsar-pulse-functions #'next-buffer)
-  (add-to-list 'pulsar-pulse-functions #'next-error)
-  (add-to-list 'pulsar-pulse-functions #'next-error-recenter)
-  
-  (add-to-list 'pulsar-pulse-functions #'recenter-top-bottom)
-  (add-to-list 'pulsar-pulse-functions #'reposition-window)
-  (add-to-list 'pulsar-pulse-functions #'scroll-down-command)
-  (add-to-list 'pulsar-pulse-functions #'scroll-up-command)
-  
-  (add-to-list 'pulsar-pulse-functions #'move-to-window-line-top-bottom)
-  (add-to-list 'pulsar-pulse-functions #'forward-page)
-  (add-to-list 'pulsar-pulse-functions #'backward-page)
-  
-  (add-to-list 'pulsar-pulse-functions #'goto-line)
-  (add-to-list 'pulsar-pulse-functions #'find-file)
-  (add-to-list 'pulsar-pulse-functions #'find-file-other-window)
+  (setq pulsar-pulse-functions
+	(append pulsar-pulse-functions
+		'(find-file
+		  find-file-other-window
+		  handle-switch-frame
+
+		  cua-scroll-up
+		  cua-scroll-down
+
+		  xref-find-definitions
+		  xref-go-back
+		  xref-go-forward
+
+		  avy-goto-word-1
+		  avy-goto-end-of-line
+		  avy-goto-word-or-subword-1
+		  avy-goto-line
+		  avy-goto-char
+
+		  flycheck-next-error
+		  flycheck-previous-error
+		  flycheck-error-list-goto-error
+
+		  magit-diff-visit-file
+		  magit-diff-visit-file-other-window
+		  magit-diff-visit-worktree-file
+		  magit-diff-visit-worktree-file-other-window
+
+		  embark-avy-copy)))
+
   (with-eval-after-load 'server
     (add-hook 'server-visit-hook #'pulsar-pulse-line))
+
   (with-eval-after-load 'projectile
     (add-hook 'projectile-find-dir-hook #'pulsar-pulse-line)
     (add-to-list 'pulsar-pulse-functions #'projectile-switch-to-buffer)
     (add-hook 'projectile-find-file-hook #'pulsar-pulse-line))
-  (add-to-list 'pulsar-pulse-functions #'handle-switch-frame)
-  (add-to-list 'pulsar-pulse-functions #'imenu)
-  
-  (add-to-list 'pulsar-pulse-functions #'dired-maybe-insert-subdir)
-  (add-to-list 'pulsar-pulse-functions #'dired-up-directory)
-  (add-to-list 'pulsar-pulse-functions #'dired-goto-file)
-  (add-to-list 'pulsar-pulse-functions #'dired-next-dirline)
-  (add-to-list 'pulsar-pulse-functions #'dired-prev-dirline)
-  (add-to-list 'pulsar-pulse-functions #'ace-window)
-  (add-to-list 'pulsar-pulse-functions #'bookmark-jump)
-  
-  (add-to-list 'pulsar-pulse-functions #'cua-scroll-up)
-  (add-to-list 'pulsar-pulse-functions #'cua-scroll-down)
-
-  (add-to-list 'pulsar-pulse-functions #'xref-find-definitions)
-  (add-to-list 'pulsar-pulse-functions #'xref-go-back)
-  (add-to-list 'pulsar-pulse-functions #'xref-go-forward)
-
-  (add-to-list 'pulsar-pulse-functions #'avy-goto-word-1)
-  (add-to-list 'pulsar-pulse-functions #'avy-goto-end-of-line)
-  (add-to-list 'pulsar-pulse-functions #'avy-goto-word-or-subword-1)
-  (add-to-list 'pulsar-pulse-functions #'avy-goto-line)
-  (add-to-list 'pulsar-pulse-functions #'avy-goto-char)
-
-  (add-to-list 'pulsar-pulse-functions #'flycheck-next-error)
-  (add-to-list 'pulsar-pulse-functions #'flycheck-previous-error)
-  (add-to-list 'pulsar-pulse-functions #'flycheck-error-list-goto-error)
-
-  (add-to-list 'pulsar-pulse-functions #'magit-diff-visit-file)
-  (add-to-list 'pulsar-pulse-functions #'magit-diff-visit-file-other-window)
-  (add-to-list 'pulsar-pulse-functions #'magit-diff-visit-worktree-file)
-  (add-to-list 'pulsar-pulse-functions #'magit-diff-visit-worktree-file-other-window)
-
-  (add-to-list 'pulsar-pulse-functions #'embark-avy-copy))
+  )
 
 
 ;; tooltips 大小用在 mac 中用 system 的不能正确调整
 (setq use-system-tooltips nil)
 (setopt glyphless-char-display-control
-  '((format-control		.	acronym)
-    (no-font			.	hex-code)
-    (c1-control			.	hex-code)
-    (variation-selectors	.	acronym)))
+	'((format-control      . acronym)
+	  (no-font             . hex-code)
+	  (c1-control          . hex-code)
+	  (variation-selectors . acronym)))
 
 ;; 快速拷贝当前路径、文件名、函数名
 (use-package context-clues
@@ -212,6 +189,7 @@
 
 ;; 粘贴，撤回时闪烁展示
 (use-package goggles
+  :disabled
   :hook ((prog-mode text-mode) . goggles-mode)
   :config
   (setq-default goggles-pulse t)) ;; set to nil to disable pulsing
