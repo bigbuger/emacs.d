@@ -103,8 +103,9 @@
 
 ;; fragtog 自动光标聚焦到 LaTex 预览时自动转为源码展示
 (use-package org-fragtog
-  :hook
-  (org-mode . org-fragtog-mode))
+  ;; :hook
+  ;; (org-mode . org-fragtog-mode)
+  )
 
 ;; end of LaTeX
 
@@ -308,6 +309,8 @@
 
 ;; 支持 gif 播放
 (use-package org-inline-anim
+  :bind (:map embark-org-link-map
+	      ("g" . org-inline-anim-animate))
   :hook (org-mode . org-inline-anim-mode))
 
 ;; work schedule
