@@ -545,12 +545,12 @@ selected color."
    :map minibuffer-mode-map
    ("C-c C-o" . embark-export)
    ("C-c C-l" . embark-collect)
-   ("C-c C-S-l" . embark-live)
+   ("C-c M-l" . embark-live)
    ("C-<return>" . embark-dwim-noquit)
    :map embark-general-map
    ("C-c C-o" . embark-export)
-   ("C-c C-l" . embark-collect)
-   ("C-c C-S-l" . embark-live)
+   ("C-c C-c" . embark-collect)
+   ("C-c M-l" . embark-live)
 
    :map embark-collect-mode-map
    ("<SPC>" . embark-select)
