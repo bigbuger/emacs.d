@@ -96,15 +96,33 @@ since the whatis index is broken post-SIP."
 (use-package orderless
   :demand t
   :config
-  ;; (setq orderless-style-dispatchers (list #'orderless-kwd-dispatch ; 查询可以通过 :mod:lisp :dir:xxx 之类的命令查询 buffer
-  ;;                                         #'orderless-affix-dispatch))
+
+  ;; 修正 "$" 匹配行结尾
+  ;; https://github.com/minad/consult/wiki#orderless-style-dispatchers-ensure-that-the--regexp-works-with-consult-buffer
+  (defun +orderless--consult-suffix ()
+    "Regexp which matches the end of string with Consult tofu support."
+    (if (boundp 'consult--tofu-regexp)
+        (concat consult--tofu-regexp "*\\'")
+      "\\'"))
+
+  ;; Recognizes the following patterns:
+  ;; * regexp$ (regexp matching at end)
+  (defun +orderless-consult-dispatch (word _index _total)
+    ;; Ensure that $ works with Consult commands, which add disambiguation suffixes
+    (when (string-suffix-p "$" word)
+      `(orderless-regexp . ,(concat (substring word 0 -1) (+orderless--consult-suffix)))))
+
+  (setq orderless-style-dispatchers (list
+				     #'+orderless-consult-dispatch
+				     ;; #'orderless-kwd-dispatch ; 查询可以通过 :mod:lisp :dir:xxx 之类的命令查询 buffer
+                                     #'orderless-affix-dispatch))
 
   (defun my-orderless-fuzzy (component)
     "abc 匹配 a\w*[_-]b\w*[_-]c"
     (orderless--separated-by '(seq (zero-or-more word) (in "-" "_"))
       (cl-loop for char across component collect `(seq bow ,char))))
   (add-to-list 'orderless-affix-dispatch-alist
-	       `(?@ . ,#'my-orderless-fuzzy))
+	       `(?` . ,#'my-orderless-fuzzy))
 
   (setq orderless-matching-styles
 	'(orderless-literal		; use = to dispatch
@@ -119,6 +137,8 @@ since the whatis index is broken post-SIP."
   (require 'pyim)
   (defun orderless-regex-pinyin (str)
     (pyim-cregexp-build (orderless-regexp str)))
+  (add-to-list 'orderless-affix-dispatch-alist
+	       `(?@ . ,#'orderless-regex-pinyin))
 
   (orderless-define-completion-style orderless+initialism
     (orderless-matching-styles '(orderless-literal
@@ -135,10 +155,6 @@ since the whatis index is broken post-SIP."
 				 orderless-regexp
 				 orderless-prefixes
 				 orderless-initialism)))
-
-  (orderless-define-completion-style orderless+pinyin
-    (orderless-matching-styles '(orderless-literal
-				 orderless-regex-pinyin)))
 
   (setq orderless-component-separator 'orderless-escapable-split)
 
@@ -193,7 +209,7 @@ since the whatis index is broken post-SIP."
 (use-package marginalia
   :bind (:map minibuffer-local-map
               ("M-A" . marginalia-cycle))
-  
+
   :init
   (marginalia-mode)
   (dolist (e `((,#'projectile-find-file . project-file)
@@ -315,7 +331,6 @@ since the whatis index is broken post-SIP."
 			  (list `(,short . ,s-doc)))))))
 		-h-list))))
 
-  
   (defmacro def-consult-help (command exec)
     (let ((options-alist (intern (format "consult-%s-completion-options-alist" exec)))
 	  (capf (intern (format "consult-%s-completion-at-point" exec)))
@@ -339,7 +354,7 @@ This is the function to be used for the hook `completion-at-point-functions'."
 	 (defun ,minibuffer-hook ()
 	   (when (eq my/mb-command ,command)
 	     (add-hook 'completion-at-point-functions
-			    #',capf nil t)))
+		       #',capf nil t)))
 
 	 (add-hook 'minibuffer-setup-hook ',minibuffer-hook))))
   (def-consult-help 'consult-ripgrep "rg")
@@ -384,28 +399,6 @@ This is the function to be used for the hook `completion-at-point-functions'."
           (completion-category-defaults nil)
           (completion-category-overrides nil))
       (consult-line)))
-
-  ;; 修正 "$" 匹配行结尾
-  ;; https://github.com/minad/consult/wiki#orderless-style-dispatchers-ensure-that-the--regexp-works-with-consult-buffer
-  (defun orderless-fix-dollar-dispatch (word &optional _index _total)
-    (concat word (if (boundp 'consult--tofu-regexp)
-                     (concat consult--tofu-regexp "*$")
-                   "$")))
-
-  (defun +orderless-fix-dollar (orign &rest args)
-    (minibuffer-with-setup-hook
-	(lambda ()
-	  (setq-local orderless-affix-dispatch-alist
-		      `((?% . ,#'char-fold-to-regexp)
-			(?! . ,#'orderless-not)
-			;; (?& . ,#'orderless-annotation)
-			(?, . ,#'orderless-initialism)
-			(?= . ,#'orderless-literal)
-			;; (?^ . ,#'orderless-literal-prefix) ;; 正则行首，不要用来做 dispatch
-			(?~ . ,#'orderless-flex)
-			(?$ . orderless-fix-dollar-dispatch))))
-      (apply orign args)))
-  (advice-add #'consult-line :around #'+orderless-fix-dollar)
 
   ;; Use Orderless as pattern compiler for consult-grep/ripgrep/find
   (defun consult--orderless-regexp-compiler (input type &rest _config)
@@ -616,7 +609,7 @@ selected color."
   (define-key embark-become-file+buffer-map "d" #'projectile-find-dir)
 
   (define-key embark-file-map (kbd "R") 'find-file-read-only)
-  
+
   :init
   (setq which-key-use-C-h-commands nil
         ;; press C-h after a prefix key, it shows all the possible key bindings and let you choose what you want
