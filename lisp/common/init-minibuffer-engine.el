@@ -191,6 +191,9 @@ since the whatis index is broken post-SIP."
 
 ;; Enable rich annotations using the Marginalia package
 (use-package marginalia
+  :bind (:map minibuffer-local-map
+              ("M-A" . marginalia-cycle))
+  
   :init
   (marginalia-mode)
   (dolist (e `((,#'projectile-find-file . project-file)
