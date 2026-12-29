@@ -194,6 +194,20 @@
 	       '(gocompile . ("^\\([[:alnum:]-_/@\\\\.]+.go\\):\\([0-9]+\\)")))
   (add-to-list 'compilation-error-regexp-alist 'gopanic))
 
+(use-package go-template-mode
+  :ensure t
+  :config
+  (with-eval-after-load 'company
+    (add-to-list 'company-keywords-alist
+		 `(go-template-mode
+		   ,@go-template-mode-font-lock--action-words
+		   ,@go-template-mode-font-lock--constants
+		   ,@go-template-mode-font-lock--predefined-functions)))
+
+  (with-eval-after-load 'markdown-mode
+    (add-to-list 'markdown-code-lang-modes
+		 '("tpl" . go-template-mode))))
+
 (use-package format-all
   :config
   ;; gof is a shell file, it run gofmt firset, goimports second
