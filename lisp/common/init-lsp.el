@@ -54,8 +54,9 @@
 	      (unless lsp-signature-mode
 		(setq lsp-signature-function 'lsp-lv-message))))
 
-(define-key lsp-mode-map (kbd "s-d") 'my-lsp-signature-activate)
-(define-key lsp-mode-map (kbd "s-l l") 'lsp-ui-sideline-mode)
+(define-key lsp-mode-map (kbd "C-S-SPC") 'my-lsp-signature-activate)
+(define-key lsp-mode-map (kbd "C-c l") lsp-command-map)
+(define-key lsp-command-map (kbd "l") 'lsp-ui-sideline-mode)
 
 (setq lsp-auto-execute-action nil)
 (setq lsp-modeline-code-actions-segments '(count icon))
