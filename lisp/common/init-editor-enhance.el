@@ -11,9 +11,11 @@
 (put 'upcase-region 'disabled nil)
 (put 'downcase-region 'disabled nil)
 
+;; 复制后直接到新行
 (setq duplicate-line-final-position -1)
 (setq duplicate-region-final-position -1)
-(global-set-key (kbd "C-d") #'duplicate-dwim) ;; 原来是 'delete-char，但是很少用
+(global-set-key (kbd "s-d") #'duplicate-dwim) ;; 原来是 'isearch-repeat-backward， 直接用 C-s 就是了
+(global-set-key (kbd "M-S-d") #'duplicate-dwim)
 
 ;; crux
 (require 'crux)
