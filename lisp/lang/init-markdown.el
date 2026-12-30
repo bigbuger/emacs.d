@@ -9,7 +9,7 @@
   (setq markdown-enable-math t)
   (add-hook 'markdown-mode-hook
 	    (lambda ()
-	      (toggle-truncate-lines -1))))
+	      (setq truncate-lines t))))
 
 (modify-coding-system-alist 'file "\\.md\\'" 'utf-8)
 
